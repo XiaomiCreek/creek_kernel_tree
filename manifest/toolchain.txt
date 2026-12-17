@@ -1,0 +1,7 @@
+CLANG_VERSION=clang-r450784e
+CLANG_BANNER=Android (8508608, based on r450784e) clang version 14.0.7
+CLANG_URL=https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android-gs-bluejay-5.10-android13-qpr3/clang-r450784e.tar.gz
+BUILD_TOOLS_URL=https://android.googlesource.com/platform/prebuilts/build-tools/+archive/refs/heads/main/linux-x86.tar.gz
+KERNEL_BUILD_TOOLS_URL=https://android.googlesource.com/kernel/prebuilts/build-tools/+archive/refs/heads/main/linux-x86.tar.gz
+ACK_BASE=android13-5.15.167_r00 (4c8c55d13dfa0cb6acc22c1ec089e43d4225082f)
+ACK_TARGET=android13-5.15-lts 5.15.227 (cb2c70971551f1ab832c72a3ad5c22e50aaad6c8)
