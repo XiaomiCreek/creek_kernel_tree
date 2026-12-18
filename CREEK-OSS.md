@@ -44,3 +44,15 @@ kernel (0 CRC mismatches against `vmlinux.symvers`), which is why a kernel-only 
 display, touch and fingerprint working. Nothing in `src/` shadowed them when this was written:
 a check (`172-chk.py`) removes any prebuilt whose name we can also build, so the ROM never gets
 two drivers for one job.
+
+
+## AnyKernel3 (erofs vendor_dlkm)
+
+The flashable package is `docs/anykernel3.md`. `prebuilts/` now holds the 46 stock
+binaries that ship in the vendor_dlkm image (17 originally + 29 more: 6 clock controllers,
+msm_kgsl, wlan platform, rmnet/ipa, bt, and other stock-only modules). Each is listed in
+`prebuilts/MANIFEST.tsv` with its reason.
+
+The module split (225 ours, 42 stock) is the result of a CRC consistency gate; the same
+gate proved a donor-built `msm_kgsl.ko` breaks `surfaceflinger` on the Adreno userspace,
+so stock `msm_kgsl.ko` is used.
