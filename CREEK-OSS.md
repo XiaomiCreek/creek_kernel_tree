@@ -24,3 +24,23 @@ Qualcomm's fw-api headers). Clone it from the fork at the pinned SHA when you ne
 
 Build: `scripts/build.sh` for the kernel; each `src/<techpack>` has its own Kbuild, invoked as
 `make -C src/kernel M=src/<techpack> ...` with the variables documented in the project reports.
+
+## `prebuilts/` — the 17 modules that cannot be built from source
+
+These are Xiaomi's own `.ko` files, kept so a custom ROM build has every module the device uses:
+
+```
+prebuilts/display/         msm_drm, msm_video          (your whole display path)
+prebuilts/touch/           xiaomi_tp, td4376_spi, nt36672s_spi, lct_tp
+prebuilts/xiaomi-feature/  mi_memory, mi_thermal_interface
+prebuilts/millet/          millet_{binder,core,hs,oem_cgroup,pkg,sig}
+prebuilts/info/            swinfo, hardwareinfo, bootinfo
+prebuilts/MANIFEST.tsv     sha256 + size + vermagic + module_layout + why it is a blob
+prebuilts/PROPRIETARY.md   what they are and what that means for redistribution
+```
+
+**They are proprietary binaries, not source.** Every one was measured loadable into the OSS
+kernel (0 CRC mismatches against `vmlinux.symvers`), which is why a kernel-only swap keeps
+display, touch and fingerprint working. Nothing in `src/` shadowed them when this was written:
+a check (`172-chk.py`) removes any prebuilt whose name we can also build, so the ROM never gets
+two drivers for one job.

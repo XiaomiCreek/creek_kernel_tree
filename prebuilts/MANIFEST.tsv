@@ -1,0 +1,18 @@
+# module	sha256	size	vermagic	module_layout	why_it_is_a_blob
+msm_drm.ko	437e09da6ce0b4735500dd9495ba8a2cefc97fddf9f205e4d723c20a1bd6a6aa	4612376	5.15.167	0x0222dd63	Xiaomi display layer: msm/mi_disp never published; needs their DRM patch
+msm_video.ko	004cdd6d107b8c0173947bddbcebe40c500840d8105a90de10534bd287007eea	1195288	5.15.167	0x0222dd63	Xiaomi display layer: msm/mi_disp never published; needs their DRM patch
+bootinfo.ko	4d1c69aafba33b9e96c51724fe9942f83b462d6774bf2d54376ecc13a9698e5b	20728	5.15.167	0x0222dd63	Xiaomi feature module: never published
+hardwareinfo.ko	6ec95de22385873c7f5e8bda8d3c9cfc45c6871363e39c0c0f3db88d51eef915	16232	5.15.167	0x0222dd63	Xiaomi feature module: never published
+swinfo.ko	bcedf62340ecd503315660352b74de1bd8336df408de690815999fccfad5286e	60944	5.15.167	0x0222dd63	Xiaomi feature module: never published
+millet_binder.ko	d99b69f17a4d0722e4c9a9532e01b598ac0a8da36b4a01d6824ebe25b6d6a375	29864	5.15.153	0x0222dd63	Xiaomi millet layer: never published
+millet_core.ko	8965e7b81cc1e88af6121435843f02a4b9424acd2dab52bb675d48d247a59370	40824	5.15.153	0x0222dd63	Xiaomi millet layer: never published
+millet_hs.ko	1b96c8c41645aef94caa8d4847b9f8b2715a50eee716d289b46f71016ecd6df8	14760	5.15.153	0x0222dd63	Xiaomi millet layer: never published
+millet_oem_cgroup.ko	91a096b0c0f6dea4efb950f39ce305ae058d00835e7689b376e8a2e15b6d38f3	13616	5.15.153	0x0222dd63	Xiaomi millet layer: never published
+millet_pkg.ko	86eb9de5600e09b8be28fe11ba7f5188d243e9be32d67ba46d630967e639c14c	22224	5.15.153	0x0222dd63	Xiaomi millet layer: never published
+millet_sig.ko	2d611526f568e9b21138657996036ea1ac3a56282de06e00893a77f0464de3f4	17992	5.15.153	0x0222dd63	Xiaomi millet layer: never published
+lct_tp.ko	e8694a747f56f1d32023d306b8f554ed884876993c85e2dc5a07d7c1f064cac5	87232	5.15.167	0x0222dd63	Xiaomi touch layer: no source in any public tree found
+nt36672s_spi.ko	e534e4f6eb14b01feca58e61a1edca9737f59fb35ef6dd62bdefbcdc24e99e14	598752	5.15.167	0x0222dd63	Xiaomi touch layer: no source in any public tree found
+td4376_spi.ko	abdc2faef8466ea31f95328ebfb37b2504599f1be658eddf3579adb34b5a2731	564048	5.15.167	0x0222dd63	Xiaomi touch layer: no source in any public tree found
+xiaomi_tp.ko	4a570bb09eb941df4655e1649e11f5f2ece2561d2b41d2b3189ef86537c7ee40	42112	5.15.167	0x0222dd63	Xiaomi touch layer: no source in any public tree found
+mi_memory.ko	db65e46e766bd82674fd7eb4f38be0e8da3594a05b8c383689df4661ee7ef050	68440	5.15.167	0x0222dd63	Xiaomi feature module: never published
+mi_thermal_interface.ko	c35a77bea8693888d542c6890434aedad845d6fdaf86961ac8e26461c77e4dfc	123352	5.15.167	0x0222dd63	Xiaomi feature module: never published
