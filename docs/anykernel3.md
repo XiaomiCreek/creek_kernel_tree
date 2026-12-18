@@ -53,6 +53,12 @@ Gate on the shipped files + the stock early set: 0 kernel CRC mismatches against
 
 ## Status
 
-Recovery boot on 5.15.227 is clean (display, touch, camera probe; 292 modules load).
-The ROM boot on 5.15.227 reached `surfaceflinger` and crashed in the Adreno blob with the
-donor kgsl; the stock kgsl image is the next boot test. Not yet confirmed booting.
+**BOOTS.** Evolution X 17.0 boots to the home screen on this image + kernel (2026-12-18).
+
+- Recovery boot on 5.15.227 was already clean (display, touch, camera probe; 292 modules).
+- The first ROM boot stalled at the MI logo: 23 tombstones, all `surfaceflinger` SIGSEGV in
+  `libGLESv2_adreno.so` at EGL init (null deref) with the donor-rebuilt `msm_kgsl.ko`.
+- With the stock `msm_kgsl.ko` the device boots; the MI-logo stall is gone.
+
+So the 5.15.227 kernel + this 267-module vendor_dlkm image is a working configuration.
+Battery, thermal and SoC behaviour are unmeasured.

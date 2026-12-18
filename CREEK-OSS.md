@@ -55,4 +55,4 @@ msm_kgsl, wlan platform, rmnet/ipa, bt, and other stock-only modules). Each is l
 
 The module split (225 ours, 42 stock) is the result of a CRC consistency gate; the same
 gate proved a donor-built `msm_kgsl.ko` breaks `surfaceflinger` on the Adreno userspace,
-so stock `msm_kgsl.ko` is used.
+so stock `msm_kgsl.ko` is used. The device **boots** on this configuration (Evolution X 17.0, home screen reached 2026-12-18).
