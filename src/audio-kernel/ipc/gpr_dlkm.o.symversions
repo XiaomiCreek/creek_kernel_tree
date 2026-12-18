@@ -1,0 +1,8 @@
+__crc_gpr_get_q6_state = 0x66e00834;
+__crc_gpr_get_modem_state = 0x5e43bf5e;
+__crc_gpr_send_pkt = 0x1dfcfa64;
+__crc_gpr_set_modem_state = 0xbd1f22b9;
+__crc_gpr_set_q6_state = 0x7d2d3a0e;
+__crc_gprbus = 0x11421909;
+__crc___gpr_driver_register = 0x7113bd0c;
+__crc_gpr_driver_unregister = 0xad7a0177;

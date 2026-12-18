@@ -1,0 +1,4 @@
+__crc_bolero_rsc_clk_reset = 0xd5090857;
+__crc_bolero_clk_rsc_enable_all_clocks = 0x4a0a6e23;
+__crc_bolero_clk_rsc_fs_gen_request = 0x569ecd18;
+__crc_bolero_clk_rsc_request_clock = 0xee9c24c1;

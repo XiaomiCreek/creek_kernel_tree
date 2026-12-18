@@ -1,0 +1,12 @@
+__crc_qcrypto_get_num_engines = 0x5ed87c4c;
+__crc_qcrypto_get_engine_list = 0x17138353;
+__crc_qcrypto_cipher_set_device = 0x9826d96c;
+__crc_qcrypto_cipher_set_device_hw = 0x9827cbb2;
+__crc_qcrypto_aead_set_device = 0xa6b60d37;
+__crc_qcrypto_ahash_set_device = 0xf04378e3;
+__crc_qcrypto_cipher_set_flag = 0xb5334fb1;
+__crc_qcrypto_aead_set_flag = 0x615edbd2;
+__crc_qcrypto_ahash_set_flag = 0xe2c6bbe1;
+__crc_qcrypto_cipher_clear_flag = 0x53b61df9;
+__crc_qcrypto_aead_clear_flag = 0xeaf20f24;
+__crc_qcrypto_ahash_clear_flag = 0x433d15ba;

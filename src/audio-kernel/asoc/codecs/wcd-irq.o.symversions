@@ -1,0 +1,6 @@
+__crc_wcd_request_irq = 0x387e2d70;
+__crc_wcd_free_irq = 0xbf9b8a4d;
+__crc_wcd_enable_irq = 0x8a68c353;
+__crc_wcd_disable_irq = 0x8ac16651;
+__crc_wcd_irq_init = 0x22490208;
+__crc_wcd_irq_exit = 0xd2de9146;

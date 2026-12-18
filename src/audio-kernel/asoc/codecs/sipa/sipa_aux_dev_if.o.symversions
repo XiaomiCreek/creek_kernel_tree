@@ -1,0 +1,9 @@
+__crc_soc_sia81xx_get_aux_num = 0x7e5e30a9;
+__crc_soc_sia81xx_get_codec_conf_num = 0x951da2d8;
+__crc_soc_sia81xx_init = 0xa3c4db9a;
+__crc_soc_sia81xx_deinit = 0xda8c8559;
+__crc_soc_aux_init_only_sia81xx = 0xf401666e;
+__crc_soc_aux_deinit_only_sia81xx = 0x6c90dc30;
+__crc_soc_sia91xx_init = 0xe6762cbf;
+__crc_soc_codec_conf_sia91xx = 0x19a9ca95;
+__crc_soc_codec_conf_sipa = 0x75cf9d34;

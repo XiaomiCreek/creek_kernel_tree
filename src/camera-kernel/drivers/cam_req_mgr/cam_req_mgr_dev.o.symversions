@@ -1,0 +1,7 @@
+__crc_cam_req_mgr_notify_message = 0x4fb66c01;
+__crc_cam_subdev_notify_message = 0xa2b6b605;
+__crc_cam_req_mgr_is_open = 0x86957e4c;
+__crc_cam_req_mgr_is_shutdown = 0x50216286;
+__crc_cam_register_subdev = 0x5c7383b0;
+__crc_cam_unregister_subdev = 0x9b518a66;
+__crc_cam_req_mgr_init = 0xf5433013;

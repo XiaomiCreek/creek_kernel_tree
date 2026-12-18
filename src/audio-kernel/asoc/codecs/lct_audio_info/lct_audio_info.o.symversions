@@ -1,0 +1,6 @@
+__crc_distinguish_audio_pa_by_cmdline = 0xbd17f51b;
+__crc_audio_pa_chip_type_get = 0x6d8aae0d;
+__crc_lct_audio_info_create_sysfs = 0xb50cc005;
+__crc_lct_audio_info_set_codec_name = 0xc4d0f262;
+__crc_lct_audio_info_set_pa_name = 0xe5b45339;
+__crc_lct_audio_info_set_audio_switch_name = 0xcb487ecd;

@@ -1,0 +1,4 @@
+__crc_frsm_i2ca_get_ndev = 0x9d77d95d;
+__crc_frsm_i2ca_init_dev = 0x145d7c1e;
+__crc_frsm_i2ca_set_scene = 0x7f8072ce;
+__crc_frsm_i2ca_spk_switch = 0x53ccae27;

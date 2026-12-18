@@ -1,0 +1,8 @@
+__crc_audio_prm_set_lpi_logging_status = 0xa8ec15e6;
+__crc_audio_prm_set_lpass_hw_core_req = 0x8e0a0301;
+__crc_audio_prm_set_lpass_core_clk_req = 0x656f4e5e;
+__crc_audio_prm_set_cdc_earpa_duty_cycling_req = 0xe22d993f;
+__crc_audio_prm_set_rsc_hw_csr_update = 0x553a42a8;
+__crc_audio_prm_set_vote_against_sleep = 0x83b5b487;
+__crc_audio_prm_set_lpass_clk_cfg = 0x0df30c99;
+__crc_audio_prm_set_slimbus_clock_src = 0x28942cc6;
