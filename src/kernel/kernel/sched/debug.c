@@ -8,6 +8,10 @@
  */
 #include "sched.h"
 
+#ifdef CONFIG_SCHED_BORE
+#include <linux/sched/bore.h>
+#endif /* CONFIG_SCHED_BORE */
+
 /*
  * This allows printing both to /proc/sched_debug and
  * to the console
@@ -1011,6 +1015,13 @@ void proc_sched_show_task(struct task_struct *p, struct pid_namespace *ns,
 	__PS("nr_involuntary_switches", p->nivcsw);
 
 	P(se.load.weight);
+#ifdef CONFIG_SCHED_BORE
+	P(se.burst_time);
+	P(se.prev_burst_penalty);
+	P(se.curr_burst_penalty);
+	P(se.burst_penalty);
+	__PS("se.burst_score", bore_score(p));
+#endif /* CONFIG_SCHED_BORE */
 #ifdef CONFIG_SMP
 	P(se.avg.load_sum);
 	P(se.avg.runnable_sum);

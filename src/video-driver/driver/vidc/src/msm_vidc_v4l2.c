@@ -383,9 +383,12 @@ static int msm_v4l2_access_ext_ctrls(struct file *filp, void *fh,
 		rc = 0;
 		goto unlock;
 	}
-	if (!write && (a->which == V4L2_CTRL_WHICH_DEF_VAL ||
-		       a->which == V4L2_CTRL_WHICH_MIN_VAL ||
-		       a->which == V4L2_CTRL_WHICH_MAX_VAL)) {
+	if (!write && (a->which == V4L2_CTRL_WHICH_DEF_VAL
+#if (KERNEL_VERSION(5, 18, 0) <= LINUX_VERSION_CODE)
+		       || a->which == V4L2_CTRL_WHICH_MIN_VAL ||
+		       a->which == V4L2_CTRL_WHICH_MAX_VAL
+#endif
+		       )) {
 		struct video_device *vfd = video_devdata(filp);
 
 		rc = v4l2_g_ext_ctrls(&inst->ctrl_handler, vfd,

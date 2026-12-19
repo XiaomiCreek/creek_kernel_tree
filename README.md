@@ -1,128 +1,172 @@
-# kernel-creek-tree
+# creek-oss — Linux 5.15.227 for POCO M7 4G / Redmi 15 4G
 
-Complete, reproducible source for **Xiaomi `creek`** — POCO M7 4G / Redmi 15 4G, Snapdragon 685
-(SM6225 "khaje") — on **Linux 5.15.227** (Android13-5.15 KMI generation 8).
-
-Everything needed to rebuild the kernel `Image`, its 287 modules, and the out-of-tree techpacks
-from pinned sources, with the gates that prove the result can load the device's modules.
+**Xiaomi `creek`** (POCO M7 4G / Redmi 15 4G, Snapdragon 685 / SM6225 "khaje") kernel and
+module set, brought to **Linux 5.15.227** (ACK `android13-5.15-lts`), **booted** on
+Evolution X 17.0 (2026-12-18).
 
 ```
-$ ./scripts/fetch.sh     # every component at its pinned SHA + the drop's own compiler
-$ ./scripts/patch.sh     # ACK 5.15.227 + this repo's delta, then verify invariants
-$ ./scripts/build.sh     # Image + modules, with hard gates
-$ ./scripts/verify.sh    # do the device's stock modules still load into this kernel?
-$ ./scripts/package.sh   # AnyKernel3 zip (kernel only)
+kernel name        5.15.227-Moi-de-Croix
+Image              48,896,512 B · Full LTO + CFI · sha256 see config/artefacts.txt
+module_layout      0x0222dd63 (matches stock, so every stock module loads)
+modules            363 device names: 341 built from source here, 22 stock (no source exists)
+boot               ✅ Evolution X 17.0 to home screen
 ```
 
-## What is pinned, and where it comes from
+## Build it yourself
 
-| component | source | branch | sha |
-|---|---|---|---|
-| kernel | `MiCode/Xiaomi_Kernel_OpenSource` (+ our fork) | `creek-v-oss` → `creek-5.15.227` | `990829b73b4e` |
-| device tree | `kernel_devicetree` | `creek-v-oss` | `876ee3310648` |
-| build | `kernel_build` | `creek-v-oss` | `7bb6787d162a` |
-| camera | `vendor_qcom_opensource_camera-kernel` | `creek-v-oss` | `391e8c12695e` |
-| audio | `vendor_qcom_opensource_audio-kernel` | `creek-v-oss` | `ffd03993fcbb` |
-| data | `vendor_qcom_opensource_data-kernel` | `creek-v-oss` | `671aa1927634` |
-| wlan | `vendor_qcom_opensource_wlan` | `creek-v-oss` | `d25196c3ee5e` |
-| display | `vendor_opensource_display-drivers` | `creek-v-oss` | `ee8aa3ac08e8` |
-| dt-display | `vendor_qcom_proprietary_display-devicetree` | `creek-v-oss` | `f3b9d9f62549` |
-| dt-camera | `vendor_qcom_proprietary_camera-devicetree` | `creek-v-oss` | `d9a641fef5a6` |
-
-Base the port was cut from: **ACK `android13-5.15.167_r00`** (`4c8c55d13dfa`) — the BSP's real
-base, read from the drop itself (`android/ACK_SHA`, `build.config.common: KMI_GENERATION=8`).
-Target: **ACK `android13-5.15-lts` 5.15.227** (`cb2c70971551`).
-
-Compiler: **clang-r450784e = Android clang 14.0.7, build id 8508608** — the exact compiler that
-built Xiaomi's drop. `manifest/toolchain.txt` has the URL.
-
-## Why the delta is a patch, not a copy
-
-The kernel tree is 1.3 GB and wlan is 1.6 GB, and both are already published at the SHAs above.
-Copying them here would duplicate 2.9 GB and prove nothing. What makes a tree *reproducible* is
-knowing which source produced the artefact:
-
-```
-ACK 5.15.227  (pinned, fetched from android.googlesource)
-     + patches/kernel/ack-5.15.227-to-creek.patch.gz     (6,564 files, 8.2 MB gz)
-     = this kernel
+```bash
+git clone -b creek-oss https://github.com/kusonekoworld-max/kernel-creek-tree creek-oss
+cd creek-oss
+./scripts/fetch.sh        # every component at its pinned SHA + the drop's own compiler
+./scripts/patch.sh        # ACK 5.15.227 + this repo's delta, verified
+./scripts/build.sh        # Image + modules, with hard gates
+./scripts/verify.sh       # do the device's stock modules still load into this kernel?
+./scripts/package.sh      # AnyKernel3 zip (Image only, or + erofs vendor_dlkm.img)
 ```
 
-That patch is Xiaomi's BSP delta **plus** the five commits this project added. `patch.sh` applies
-it and then verifies the result, so the tree's provenance is auditable instead of trusted.
+Or let GitHub do it: **Actions → build creek kernel → Run workflow**, pick
 
-**Verified 2026-12-18:** applying that patch to a pristine ACK 5.15.227 produced a tree whose
-**71,435 files are byte-identical** to the published fork tip (sha256 compared file by file,
-0 differing), with `SUBLEVEL = 227` and the BCM-voter select present.
+- **variant**: `vanilla` (no root) or `ksunext` (KernelSU-Next + SusFS), and
+- **output**: `anykernel` (flashable zip with the 267-module erofs vendor_dlkm) or `image`
+  (Image only, the ROM keeps its own modules).
 
-### The five commits, and what each fixed
+No server needed — the build runs on GitHub's runners.
 
-| commit | what |
+## What is in the repo
+
+```
+manifest/components.tsv   every component pinned: fork, branch, SHA, upstream fallback
+manifest/toolchain.txt    clang-r450784e (Android clang 14.0.7, build 8508608) + URL
+patches/kernel/           the BSP delta as a patch (8.2 MB gz, 6,564 files, byte-verified)
+patches/kernel/10-bore…   BORE 7.0.0 (KABI-safe: ANDROID_KABI_USE on sched_entity)
+config/                   the exact .config the artefact was built from + gates
+scripts/                  fetch · patch · build · verify · package · make-vendor-dlkm
+src/                      the vendored sources (16 trees, see below)
+.github/workflows/build.yml  the CI build (variant × output)
+```
+
+### src/ — the vendored trees
+
+```
+kernel            Linux 5.15.227 + Xiaomi BSP delta + BORE + gap-closure fixes
+device-tree       Xiaomi's creek devicetree
+build             Xiaomi kernel_build
+camera-kernel     camera.ko
+audio-kernel      34 modules
+data-kernel       dt-display, dt-camera
+display-drivers   QC display drivers (msm/mi_disp was never published — msm_drm stays stock)
+securemsm-kernel  TEE/crypto: qseecom, smcinvoke, tz_log, qce50, qcedev, qcrypto, qrng, hdcp
+graphics-kernel   msm_kgsl (stock binary ships: the donor rebuild breaks the Adreno userspace)
+dataipa           IPA: ipam, ipanetm, ipa_clientsm, rndisipam, gsim
+datarmnet(+ext)   rmnet_core, rmnet_ctl, rmnet_wlan
+mmrm-driver       msm-mmrm, mmrm_test_module
+video-driver      msm_video
+vendor/qcom/opensource/   symlinks the kernel tree's techpack links resolve through
+wlan-platform     symlink to the pinned wlan platform tree (cnss2/icnss2/… — not vendored)
+```
+
+**wlan** itself (1.6 GB, 1.4 GB of it Qualcomm's fw-api headers) is pinned in
+`manifest/components.tsv`, not vendored: clone it from the fork when you need to rebuild
+`wlan.ko`.
+
+## The module split: 341 ours + 22 stock
+
+The device has 363 module names. 98 load from the `vendor_boot` ramdisk (stock, untouched
+by any flash), 265 live in `vendor_dlkm`. This repo builds **341 of the 363** from source.
+
+The 22 that stay stock (in `prebuilts/`, with a `MANIFEST.tsv` of sha256 + reason):
+
+| why | modules |
 |---|---|
-| `9909bfe72ea2` | Xiaomi's squashed BSP drop re-parented onto ACK 5.15.167 — the trick that turns an 804-conflict bogus merge into 72 real ones |
-| `6ac6494a4c91` | merge ACK 5.15.227; 72 conflicts, BSP copy kept verbatim |
-| `8a77bc127fdb` | clang-14 build fixes: WALT `%llu` cast, implicit-int declarations, strict prototypes, and ACK's `vendor_hooks.c` (the BSP copy predates the fs/blk/asoc/reboot hooks its own callers use, so vmlinux would not link) |
-| `47357f4c0cb7` | documents the port and how to rebuild it |
-| `990829b73b4e` | `INTERCONNECT_QCOM_BENGAL` selects the BCM voter, so `icc-bcm-voter.ko` exists (a promptless `tristate` cannot be enabled from a config file) |
+| never published | `msm_drm` (the display layer: `msm/mi_disp` + Xiaomi's DRM patch) |
+| GPU userspace contract | `msm_kgsl` — the donor rebuild crashes `surfaceflinger` in `libGLESv2_adreno.so` at EGL init |
+| Xiaomi closed | `xiaomi_tp`, `td4376_spi`, `nt36672s_spi`, `lct_tp`, `mi_memory`, `mi_thermal_interface`, the 6 `millet_*`, `swinfo`, `hardwareinfo`, `bootinfo` |
+| firmware-bound | `qca_cld3_wlan`, `btpower`, `bt_fm_slim`, `radio-i2c-rtc6226-qca`, `binder_gki` |
 
-## The gates (why the numbers here can be believed)
+Every one was gated symbol-by-symbol against the kernel's `vmlinux.symvers` (15,597
+exports): **0 CRC mismatches**, so they load unchanged. The gate that proves it is in
+`scripts/make-vendor-dlkm.sh`.
+
+## The gates (why the numbers can be believed)
 
 `build.sh` refuses to produce a kernel unless:
 
 ```
 CONFIG_CC_IS_CLANG=y     CONFIG_LTO_CLANG_FULL=y     CONFIG_CFI_CLANG=y
-CLANG_VERSION=140007     module_layout == 0x0222dd63
+module_layout == 0x0222dd63
 ```
 
-The first three exist because an **exported** `CC` is silently ignored by kbuild: a build that
-looks green can be gcc + `LTO_NONE` + CFI off, i.e. a kernel that loads zero stock modules. That
-mistake happened once here and cost a full build.
+`make-vendor-dlkm.sh` refuses an image whose modules mismatch the kernel image or each
+other (per-symbol CRC compare of every staged `.ko`).
 
-`verify.sh` answers the only question that matters before flashing: *do the device's stock
-modules still load?* The correct comparison is stock modules vs **`vmlinux.symvers`** (15,597
-exports), never vs our own module set — `qcom_cc_map` and friends are exported by `clk-qcom.ko`,
-and on the device every module stays stock. Comparing against our set wrongly reported four
-refusals once.
+The provenance path (`patch.sh`) applies the BSP delta to a pristine ACK 5.15.227 and
+byte-compares the result with the published fork: **71,435 files, 0 differ**.
 
-## State (2026-12-18)
+## The gap-closure: 27 modules source-built
 
-| | |
-|---|---|
-| `Image` | 48,896,512 B, Full LTO + CFI, sha256 `34ab1b197c2e…` |
-| kernel modules | 287 `.ko`, `module_layout 0x0222dd63` |
-| techpacks | audio **34** `.ko`, camera `camera.ko`, wlan `wlan.ko` (420 imports, 0 unresolved) |
-| device coverage | **317 of 363 unique stock modules build (87.3%)** |
-| boot gate | **363/363 stock modules match this kernel's CRCs — 0 refuse** |
-| not booted | nothing here has run on hardware yet |
+The `gap-closure` work (merged from `riza220201/kernel-creek-gap-closure`) turns the last
+sourceless modules into source builds, with the 5.15.227 API adaptations each needed:
 
-### What cannot be rebuilt from public source, and why
+| tree | modules | adaptations |
+|---|---|---|
+| `kernel/clk/qcom` | `dispcc-*`, `gpucc-*` (3+3) | BSP gdsc/common restored so the genksyms CRCs of `struct qcom_cc_desc` exports match stock (122/122) |
+| `mmrm-driver` | `msm-mmrm`, `mmrm_test_module` | platform remove callback returns int (5.15 API) |
+| `dataipa` | `ipam`, `ipa_clientsm`, `ipanetm`, `rndisipam`, `gsim` | trace `__assign_str` 2-arg, `class_create(THIS_MODULE,)`, `hrtimer_setup` split, int remove callbacks, KHAJE config split from SCUBA |
+| `datarmnet`/`datarmnet-ext` | `rmnet_core`, `rmnet_ctl`, `rmnet_wlan` | `rtnl_link_ops` signature, 4-arg `skb_append_pagefrags`, `del_timer`, `atomic_long_inc`, 2-arg `__assign_str` |
+| `securemsm-kernel` | `qseecom`, `smcinvoke`, `qrng`, `qce50`, `qcedev-mod`, `qcrypto-msm`, `tz_log`, `hdcp_qseecom` | `SSG_MODULE_ROOT` + the vendor symlink chain |
+| `video-driver` | `msm_video` | `iosys_map`→`dma_buf_map`, V4L2 ctrl which-guards, `vb2_get_num_buffers`, `MODULE_IMPORT_NS(DMA_BUF)` |
+| `wlan platform` | `cnss_nl`, `cnss_prealloc`, `cnss_utils`, `wlan_firmware_service`, `icnss2` | `CONFIG_ICNSS2_QMI=y` + `CONFIG_CNSS2_QMI=y` (QMI-less stubs collide with real prototypes) |
 
-- **display (29 modules incl. `msm_drm`)**: `msm/mi_disp/` was never published on `creek-v-oss`,
-  and the tree additionally needs Xiaomi's DRM patch. A 103-repo sweep and two
-  reverse-engineering passes bounded this; stock `msm_drm.ko` is used. See `docs/`.
-- **`msm_kgsl` (GPU)**: no source at all — no `drivers/gpu/msm`, no `config MSM_KGSL`, and no
-  graphics/video/bt repo exists in the MiCode org.
-- **8 vendor-closed** (TEE/crypto: `qseecom_dlkm`, `smcinvoke_dlkm`, `qce50_dlkm`, …).
-- **8 wlan platform chain** (`cnss2`, `icnss2`, …) and **6 IPA**: buildable, not yet done.
+## BORE scheduler
+
+BORE 7.0.0 (firelzrd) is applied by the build, from
+`patches/kernel/10-bore-7.0.0-515-kabi.patch`: the burst state lives in `sched_entity`'s
+GKI KABI-reserved slots via `ANDROID_KABI_USE`, so `module_layout` and every vendor CRC
+stay stock. Runtime toggle: `kernel.sched_bore`.
+
+## KernelSU-Next (optional variant)
+
+`variant: ksunext` in the Actions workflow builds KernelSU-Next ("Wild" pershoot
+`dev-susfs`, pinned at `54f1011f`, version 33553) with SusFS v2.4.0 (simonpunk
+`gki-android13-5.15` @ `9da0b0e` + the 5.15.227 re-anchor `3b42fbea`). The manager pairing
+rule applies: pin the kernel-side commit to the same commit the distributed manager is
+built from.
 
 ## Flashing
 
-`package.sh` produces a kernel-only AnyKernel3 zip. It replaces the `Image` and keeps the ROM's
-ramdisk and every vendor module. Flash in a recovery that mounts real block devices, on your boot
-slot. If devicecheck reports `error 1`, set `do.devicecheck=0` — POCO M7 4G and Redmi 15 4G are
-the same `creek` board. Keep the stock `boot`/`init_boot` for that slot.
+AnyKernel3 zip, in OrangeFox (or any recovery that mounts real block devices), A/B aware:
 
-## Layout
+- `image` output: swaps only the `Image`; every vendor module stays stock.
+- `anykernel` output: swaps the `Image` **and** flashes the erofs `vendor_dlkm.img`
+  (267 modules) via `flash_generic vendor_dlkm`.
 
-```
-manifest/   components.tsv (pins) · toolchain.txt
-patches/    kernel/ack-5.15.227-to-creek.patch.gz · kernel/commits.txt · wlan/ · camera/
-config/     creek-5.15.227.config · creek_GKI.config · modules.list.msm.creek · artefacts.txt
-scripts/    fetch.sh · patch.sh · build.sh · verify.sh · package.sh
-docs/       module coverage · boot gate · display reverse-engineering outcome
-```
+creek's `boot.img` has no ramdisk (`RAMDISK_SZ=0`), so the install path is
+`split_boot` → `flash_boot`, never `dump_boot`.
+
+## Status
+
+| | |
+|---|---|
+| boot | ✅ Evolution X 17.0 → home screen (2026-12-18) |
+| `Image` | 48,896,512 B, Full LTO + CFI |
+| module_layout | `0x0222dd63` (= stock) |
+| device coverage | 341 of 363 module names build from source |
+| boot gate | 363/363 stock modules match this kernel's CRCs — 0 refuse |
+| kernel name | `5.15.227-Moi-de-Croix` |
+
+## Credits
+
+- **riza220201** — the gap-closure work: the 27 modules now source-built, the kernel
+  patches (BORE, ntsync, Reflex, ADIOS, BBRv3, creek_balance, kcompressd, le9uo, DS4
+  clones), the KernelSU-Next + SusFS recipe, and the OrangeFox device tree this project
+  flashes with. https://github.com/riza220201
+- **MiCode / Xiaomi** — the `creek-v-oss` kernel drop and device trees (GPL-2.0)
+- **Qualcomm** — the SM6225 kernel and techpack sources (GPL-2.0)
+- **osm0sis** — AnyKernel3
+- **HexaUnion** — the `redmi_creek_dump` firmware dump the stock modules come from
 
 ## Licence
 
-The kernel and vendor trees keep their own licences (GPL-2.0; wlan is dual BSD/GPL). This repo
-adds only the manifest, the delta patches and the tooling.
+The kernel and vendor trees keep their own licences (GPL-2.0; wlan is dual BSD/GPL). The
+`prebuilts/` are Xiaomi's binaries, redistributed as-is for device compatibility — see
+`prebuilts/PROPRIETARY.md`.

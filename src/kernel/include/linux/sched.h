@@ -528,6 +528,21 @@ struct sched_statistics {
 #endif
 };
 
+#ifdef CONFIG_SCHED_BORE
+#define BORE_BC_TIMESTAMP_SHIFT 16
+
+/* BORE burst cache: a penalty average, valid for a lifetime from timestamp. */
+struct bore_bc {
+	union {
+		struct {
+			u64		timestamp:	48;
+			u64		penalty:	16;
+		};
+		u64			value;
+	};
+};
+#endif /* CONFIG_SCHED_BORE */
+
 struct sched_entity {
 	/* For load-balancing: */
 	struct load_weight		load;
@@ -565,10 +580,29 @@ struct sched_entity {
 	struct sched_avg		avg;
 #endif
 
+#ifdef CONFIG_SCHED_BORE
+	/*
+	 * BORE per-task state (upstream's struct bore_ctx), packed into GKI
+	 * KABI-reserved slots. Under __GENKSYMS__ ANDROID_KABI_USE collapses to
+	 * the original u64 reserved field, so every vendor-referenced CRC (and
+	 * module_layout) is byte-identical whether BORE is on or off. Upstream's
+	 * EEVDF-only fields (credit_sleep, futex_waiting) have no CFS use here.
+	 */
+	ANDROID_KABI_USE(1, u64 burst_time);
+	ANDROID_KABI_USE(2, struct {
+		u16 prev_burst_penalty;
+		u16 curr_burst_penalty;
+		u16 burst_penalty;
+		bool bore_stop_update;
+	});
+	ANDROID_KABI_USE(3, struct bore_bc bore_subtree);
+	ANDROID_KABI_USE(4, struct bore_bc bore_group);
+#else
 	ANDROID_KABI_RESERVE(1);
 	ANDROID_KABI_RESERVE(2);
 	ANDROID_KABI_RESERVE(3);
 	ANDROID_KABI_RESERVE(4);
+#endif /* CONFIG_SCHED_BORE */
 };
 
 struct sched_rt_entity {

@@ -221,7 +221,7 @@ err_read:
 	return 0;
 }
 
-void mmrm_test_remove(struct platform_device *pdev) {
+int mmrm_test_remove(struct platform_device *pdev) {
 	int rc = 0;
 
 	if (!pdev) {
@@ -244,7 +244,7 @@ void mmrm_test_remove(struct platform_device *pdev) {
 	test_drv_data = (void *) -EPROBE_DEFER;
 
 err_exit:
-	return;
+	return 0;
 }
 
 static const struct of_device_id mmrm_test_dt_match[] = {

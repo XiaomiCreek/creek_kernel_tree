@@ -320,18 +320,18 @@ exit:
 	return rc;
 }
 
-static void msm_vidc_remove(struct platform_device* pdev)
+static int msm_vidc_remove(struct platform_device* pdev)
 {
 	struct msm_vidc_core* core;
 
 	if (!pdev) {
 		d_vpr_e("%s: invalid input %pK", __func__, pdev);
-		return;
+		return 0;
 	}
 	core = dev_get_drvdata(&pdev->dev);
 	if (!core) {
 		d_vpr_e("%s: invalid core", __func__);
-		return;
+		return 0;
 	}
 
 	d_vpr_h("%s()\n", __func__);
@@ -361,6 +361,7 @@ static void msm_vidc_remove(struct platform_device* pdev)
 	debugfs_remove_recursive(core->debugfs_parent);
 	msm_vidc_vmem_free((void **)&core);
 	g_core = NULL;
+	return 0;
 }
 
 static int msm_vidc_probe_video_device(struct platform_device *pdev)
@@ -680,6 +681,6 @@ static void __exit msm_vidc_exit(void)
 module_init(msm_vidc_init);
 module_exit(msm_vidc_exit);
 
-MODULE_IMPORT_NS("DMA_BUF");
+MODULE_IMPORT_NS(DMA_BUF);
 MODULE_SOFTDEP("pre: subsys-pil-tz msm-mmrm");
 MODULE_LICENSE("GPL v2");

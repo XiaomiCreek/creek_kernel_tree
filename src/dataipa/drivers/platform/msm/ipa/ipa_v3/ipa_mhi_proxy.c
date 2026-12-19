@@ -1044,7 +1044,7 @@ static int imp_probe(struct platform_device *pdev)
 	return 0;
 }
 
-static void imp_remove(struct platform_device *pdev)
+static int imp_remove(struct platform_device *pdev)
 {
 	IMP_FUNC_ENTRY();
 	mhi_driver_unregister(&mhi_driver);
@@ -1062,7 +1062,7 @@ static void imp_remove(struct platform_device *pdev)
 	imp_ctx->in_lpm = false;
 	mutex_unlock(&imp_ctx->lpm_mutex);
 
-	return;
+	return 0;
 }
 
 static const struct of_device_id imp_dt_match[] = {

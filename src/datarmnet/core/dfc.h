@@ -17,9 +17,9 @@
 
 #if defined(RMNET_LA_PLATFORM)
 	#ifdef CONFIG_ARCH_KHAJE
-		#define TRACE_INCLUDE_PATH ../../../../../vendor/qcom/opensource/datarmnet/core
+		#define TRACE_INCLUDE_PATH ../../../datarmnet/core
 	#else
-		#define TRACE_INCLUDE_PATH ../../../../vendor/qcom/opensource/datarmnet/core
+		#define TRACE_INCLUDE_PATH ../../../datarmnet/core
 	#endif
 #elif defined(__arch_um__)
 	#define TRACE_INCLUDE_PATH ../../datarmnet/core
@@ -49,7 +49,7 @@ TRACE_EVENT(dfc_qmi_tc,
 	),
 
 	TP_fast_assign(
-		__assign_str(dev_name);
+		__assign_str(dev_name, name);
 		__entry->txq = txq;
 		__entry->enable = enable;
 	),
@@ -112,7 +112,7 @@ TRACE_EVENT(dfc_flow_check,
 	),
 
 	TP_fast_assign(
-		__assign_str(dev_name);
+		__assign_str(dev_name, name);
 		__entry->bearer_id = bearer_id;
 		__entry->len = len;
 		__entry->mark = mark;
@@ -141,7 +141,7 @@ TRACE_EVENT(dfc_flow_info,
 	),
 
 	TP_fast_assign(
-		__assign_str(dev_name);
+		__assign_str(dev_name, name);
 		__entry->bid = bearer_id;
 		__entry->fid = flow_id;
 		__entry->ip = ip_type;
@@ -346,7 +346,7 @@ TRACE_EVENT(dfc_ll_switch,
 	),
 
 	TP_fast_assign(
-		__assign_str(cmd_str);
+		__assign_str(cmd_str, cmd);
 		__entry->type = type;
 		__entry->num_bearer = num_bearer;
 		memcpy(__get_dynamic_array(bearers), bearers, num_bearer);

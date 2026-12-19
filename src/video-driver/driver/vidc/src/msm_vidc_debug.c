@@ -488,7 +488,7 @@ static ssize_t inst_info_read(struct file *file, char __user *buf,
 			"type: %s\n", i == INPUT_PORT ?
 			"Output" : "Capture");
 		cur += write_str(cur, end - cur, "count: %u\n",
-				vb2_get_num_buffers(&inst->vb2q[i]));
+				inst->vb2q[i].num_buffers);
 
 		for (j = 0; j < min_t(u32, f->fmt.pix_mp.num_planes, VIDEO_MAX_PLANES); j++)
 			cur += write_str(cur, end - cur,

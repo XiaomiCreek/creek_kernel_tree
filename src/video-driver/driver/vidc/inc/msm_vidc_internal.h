@@ -808,7 +808,7 @@ struct msm_vidc_alloc {
 	u8                          map_kernel:1;
 	struct dma_buf             *dmabuf;
 #if (KERNEL_VERSION(5, 15, 0) <= LINUX_VERSION_CODE)
-	struct iosys_map            dmabuf_map;
+	struct dma_buf_map            dmabuf_map;
 #endif
 	void                       *kvaddr;
 };

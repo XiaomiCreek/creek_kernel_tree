@@ -7,14 +7,7 @@
 
 #include <linux/module.h>
 #include <linux/skbuff.h>
-#ifdef CONFIG_ARCH_KHAJE
-static inline int ipa_register_ipa_ready_cb(void (*cb)(void *), void *data) { return -ENODEV; }
-static inline int ipa_register_rmnet_ctl_cb(void *a, void *b, void *c, void *d, void *e, void *f) { return -ENODEV; }
-static inline void ipa_unregister_rmnet_ctl_cb(void) {}
-static inline int ipa_rmnet_ctl_xmit(struct sk_buff *skb) { return -ENODEV; }
-#else
 #include <linux/ipa.h>
-#endif
 #include "rmnet_ctl.h"
 #include "rmnet_ctl_client.h"
 

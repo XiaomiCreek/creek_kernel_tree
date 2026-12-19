@@ -15,7 +15,7 @@
 
 #include <linux/netdevice.h>
 #include <linux/skbuff.h>
-#if !defined(__arch_um__) && !defined(CONFIG_ARCH_KHAJE)
+#if !defined(__arch_um__)
 	#include <linux/ipa.h>
 #endif /* !defined(__arch_um__) */
 #include <linux/if_ether.h>
@@ -29,7 +29,7 @@
 
 #define MAX_Q_LEN 1000
 
-#if !defined(__arch_um__) && !defined(CONFIG_ARCH_KHAJE)
+#if !defined(__arch_um__)
 static struct rmnet_ll_endpoint *rmnet_ll_ipa_ep;
 static struct sk_buff_head tx_pending_list;
 extern spinlock_t rmnet_ll_tx_lock;
