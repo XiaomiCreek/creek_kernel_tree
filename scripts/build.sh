@@ -18,6 +18,7 @@ J=$(nproc)
 TC=${TC:-$(cd "$HERE/.." && pwd)/toolchains/clang-r450784e/bin}
 [ -x "$TC/clang" ] || { echo "toolchain missing: $TC/clang (run fetch.sh)"; exit 1; }
 
+LOCALVERSION=
 TV=(CC="$TC/clang" LD="$TC/ld.lld" AR="$TC/llvm-ar" NM="$TC/llvm-nm"
     OBJCOPY="$TC/llvm-objcopy" OBJDUMP="$TC/llvm-objdump" STRIP="$TC/llvm-strip"
     READELF="$TC/llvm-readelf" LLVM_IAS=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu-)

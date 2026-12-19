@@ -21,3 +21,11 @@ Module.symvers
 .tmp_versions/
 *.mod.cmd
 .*.cmd
+src/wlan-src
+
+# scratch build dirs
+/.newvd/
+/.vdimg-build/
+/.vdx/
+/stock-ko/
+/relink.log

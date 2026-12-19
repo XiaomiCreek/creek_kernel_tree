@@ -1375,11 +1375,9 @@ targets := vmlinux
 # make sure no implicit rule kicks in
 $(sort $(vmlinux-deps) $(subdir-modorder)): descend ;
 
-#filechk_kernel.release = \
-#	echo "$(KERNELVERSION)$$($(CONFIG_SHELL) $(srctree)/scripts/setlocalversion \
-#		$(srctree) $(BRANCH) $(KMI_GENERATION))"
 filechk_kernel.release = \
-	echo "$(KERNELVERSION)"
+	echo "$(KERNELVERSION)$$($(CONFIG_SHELL) $(srctree)/scripts/setlocalversion \
+		$(srctree) $(BRANCH) $(KMI_GENERATION))"
 
 # Store (new) KERNELRELEASE string in include/config/kernel.release
 include/config/kernel.release: FORCE

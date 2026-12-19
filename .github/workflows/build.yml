@@ -4,20 +4,18 @@ on:
   workflow_dispatch:
     inputs:
       variant:
-        description: 'kernel variant'
+        description: 'kernel variant (vanilla = no root; ksunext = KernelSU-Next + SusFS)'
         required: true
-        default: 'ksunext'
+        default: 'vanilla'
         type: choice
         options:
           - vanilla
           - ksunext
       output:
-        description: 'what to ship'
+        description: 'what to ship (anykernel = Image + erofs vendor_dlkm 267 modules; image = Image only)'
         required: true
         default: 'anykernel'
         type: choice
-          # anykernel = AnyKernel3 zip (Image + erofs vendor_dlkm.img, 267 modules)
-          # image    = Image only
         options:
           - anykernel
           - image
@@ -26,17 +24,16 @@ env:
   KERNEL_NAME: Moi-de-Croix
   KERNEL_VER: "5.15.227"
   TOOLCHAIN_URL: "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android-gs-bluejay-5.10-android13-qpr3/clang-r450784e.tar.gz"
-  # KernelSU-Next "Wild" (pershoot dev-susfs) + SusFS v2.4.0 — the pin from the
-  # itel-rs4-kernel v10 / poco-m7-kernel lineage (versionCode 33553, uapi 6).
+  # KernelSU-Next "Wild" (pershoot dev-susfs) + SusFS v2.4.0 (pins from itel-rs4 v10 / poco-m7-kernel)
   WILDKSU_REF: "54f1011f9f1c8d8e31df47995243d6551fb1a93b"
   WILDKSU_VERBASE: "7ccf61479621f240c0d968ef46f1b167b6ceb500"
   WILDKSU_VER_EXPECT: "33553"
   SUSFS_REF: "3b42fbeace4ccf93f175c073156b4de40bf47af7"
-  SUSFS_UPSTREAM_REF: "9da0b0e"
 
 jobs:
   build:
     runs-on: ubuntu-22.04
+    timeout-minutes: 240
     steps:
       - name: checkout
         uses: actions/checkout@v4
@@ -47,165 +44,112 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq git curl cpio bison flex kmod zstd lz4 \
             python3 make libssl-dev libelf-dev bc rsync lld llvm clang \
-            binutils-aarch64-linux-gnu gcc-aarch64-linux-gnu repo
-          # erofs-utils (for vendor_dlkm.img) from source
-          sudo apt-get install -y -qq liblz4-dev liblzma-dev libz-dev
-          git clone --depth 1 --branch v1.7.1 https://git.kernel.org/pub/scm/linux/kernel/git/xiang/erofs-utils.git /tmp/erofs-utils
-          cd /tmp/erofs-utils && ./autogen.sh && ./configure --prefix=/usr >/dev/null && make -j$(nproc) && sudo make install
+            binutils-aarch64-linux-gnu gcc-aarch64-linux-gnu liblz4-dev liblzma-dev libz-dev
+          # erofs-utils v1.7.1 (for vendor_dlkm.img)
+          git clone -q --depth 1 --branch v1.7.1 https://git.kernel.org/pub/scm/linux/kernel/git/xiang/erofs-utils.git /tmp/erofs-utils
+          cd /tmp/erofs-utils && ./autogen.sh >/dev/null 2>&1 && ./configure --prefix=/usr >/dev/null && make -j"$(nproc)" >/dev/null && sudo make install >/dev/null
+          mkfs.erofs --help 2>&1 | head -1
 
-      - name: toolchain (the drop's own clang 14.0.7)
+      - name: toolchain (the drop's own clang 14.0.7, build 8508608)
         run: |
           set -e
-          mkdir -p $HOME/toolchains
-          curl -sSfL -o $HOME/toolchains/clang.tar.gz "$TOOLCHAIN_URL"
-          mkdir -p $HOME/toolchains/clang-r450784e
-          tar -xzf $HOME/toolchains/clang.tar.gz -C $HOME/toolchains/clang-r450784e
-          $HOME/toolchains/clang-r450784e/bin/clang --version | head -1
-
-      - name: sources (fetch pinned components)
-        run: |
-          set -e
-          ./scripts/fetch.sh "$PWD/src"
-          ls src
-
-      - name: apply the BSP delta (if fetch fell back to upstream)
-        run: |
-          set -e
-          if [ -f src/micode/.git ]; then
-            git -C src/micode fetch -q --depth 1 origin 990829b73b4e09ccf5323b728936e56c5d882505 || true
-            # the fork carries the delta; nothing to do if it is present
-          fi
-          # if upstream fallback was used, patch.sh re-applies the delta
-          if ! grep -q 'select INTERCONNECT_QCOM_BCM_VOTER' src/micode/drivers/interconnect/qcom/Kconfig 2>/dev/null; then
-            ./scripts/patch.sh "$PWD/rebuild"
-            rm -rf src/micode
-            mv rebuild/micode src/micode
-          fi
-
-      - name: gap-closure fixes (27 modules source-built)
-        run: |
-          set -e
-          # The gap-closure branch carries the source fixes for the 24 modules that used
-          # to be prebuilts (clock controllers, securemsm, wlan platform, rmnet, ipa, mmrm,
-          # video, gsim, qseecom...). It is merged into this branch; this step only exists
-          # so a build from a tree missing them still applies the same patches.
-          if [ ! -f src/mmrm-driver/driver/src/msm_mmrm.c ]; then
-            echo "mmrm-driver missing — the gap-closure merge is not in this branch"
-            exit 1
-          fi
+          mkdir -p "$HOME/toolchains/clang-r450784e"
+          curl -sSfL -o "$HOME/toolchains/clang.tar.gz" "$TOOLCHAIN_URL"
+          tar -xzf "$HOME/toolchains/clang.tar.gz" -C "$HOME/toolchains/clang-r450784e"
+          "$HOME/toolchains/clang-r450784e/bin/clang" --version | head -1
 
       - name: KernelSU-Next + SusFS (ksunext variant only)
         if: ${{ inputs.variant == 'ksunext' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -e
-          # Wild KSU (pershoot dev-susfs) — the fork carries SusFS in-driver
-          git clone https://github.com/pershoot/KernelSU-Next $HOME/wildksu
-          git -C $HOME/wildksu fetch -q origin $WILDKSU_REF
-          git -C $HOME/wildksu checkout -q FETCH_HEAD
-          # version check: 30000 + rev-count(VERBASE)
-          VN=$((30000 + $(git -C $HOME/wildksu rev-list --count $WILDKSU_VERBASE)))
+          K=$PWD/src/kernel
+          # Wild KSU (pershoot dev-susfs; SusFS in-driver, no 10_ patch)
+          git clone -q https://github.com/pershoot/KernelSU-Next "$HOME/wildksu"
+          git -C "$HOME/wildksu" fetch -q origin "$WILDKSU_REF"
+          git -C "$HOME/wildksu" checkout -q FETCH_HEAD
+          VN=$((30000 + $(git -C "$HOME/wildksu" rev-list --count "$WILDKSU_VERBASE")))
           [ "$VN" = "$WILDKSU_VER_EXPECT" ] || { echo "KSU version drift: $VN"; exit 1; }
-          # SusFS (simonpunk gki-android13-5.15)
-          git clone https://github.com/simonpunk/susfs4ksu $HOME/susfs
-          git -C $HOME/susfs fetch -q origin $SUSFS_REF
-          git -C $HOME/susfs checkout -q FETCH_HEAD
-          # copy driver in
-          rm -rf src/micode/drivers/kernelsu
-          cp -a $HOME/wildksu/kernel src/micode/drivers/kernelsu
-          rm -rf src/micode/drivers/kernelsu/.git
+          # SusFS (simonpunk gki-android13-5.15, re-anchored to 5.15.227)
+          git clone -q https://github.com/simonpunk/susfs4ksu "$HOME/susfs"
+          git -C "$HOME/susfs" fetch -q origin "$SUSFS_REF"
+          git -C "$HOME/susfs" checkout -q FETCH_HEAD
+          # driver as a real dir
+          rm -rf "$K/drivers/kernelsu"
+          cp -a "$HOME/wildksu/kernel" "$K/drivers/kernelsu"
+          rm -rf "$K/drivers/kernelsu/.git"
           while read -r l; do
-            rel="${l#src/micode/drivers/kernelsu/}"
-            src_target="$(readlink -f "$HOME/wildksu/kernel/$rel")"
-            rm -f "$l"; cp -aL "$src_target" "$l"
-          done < <(find src/micode/drivers/kernelsu -type l)
-          grep -q '^# Check if this is a git repository' src/micode/drivers/kernelsu/Kbuild
+            rel="${l#$K/drivers/kernelsu/}"
+            rm -f "$l"; cp -aL "$HOME/wildksu/kernel/$rel" "$l"
+          done < <(find "$K/drivers/kernelsu" -type l)
+          # pin version (copied tree has no .git)
           printf '# [ksunext] pinned\nKSU_GIT_VERSION := %s\nKSU_GIT_TAG := v3.3.0\nKSU_GIT_VERSION_VALID := 1\n' \
             "$((VN - 30000))" > /tmp/pin.txt
           awk '/^# Check if this is a git repository/ { while ((getline line < "/tmp/pin.txt") > 0) print line } { print }' \
-            src/micode/drivers/kernelsu/Kbuild > /tmp/Kbuild && mv /tmp/Kbuild src/micode/drivers/kernelsu/Kbuild
-          # wire it in
-          grep -q kernelsu src/micode/drivers/Makefile || echo 'obj-$(CONFIG_KSU) += kernelsu/' >> src/micode/drivers/Makefile
-          grep -q 'drivers/kernelsu/Kconfig' src/micode/drivers/Kconfig || \
-            sed -i '/^endmenu/i\source "drivers/kernelsu/Kconfig"' src/micode/drivers/Kconfig
+            "$K/drivers/kernelsu/Kbuild" > /tmp/Kbuild && mv /tmp/Kbuild "$K/drivers/kernelsu/Kbuild"
+          grep -q kernelsu "$K/drivers/Makefile" || echo 'obj-$(CONFIG_KSU) += kernelsu/' >> "$K/drivers/Makefile"
+          grep -q 'drivers/kernelsu/Kconfig' "$K/drivers/Kconfig" || \
+            sed -i '/^endmenu/i\source "drivers/kernelsu/Kconfig"' "$K/drivers/Kconfig"
           # SusFS kernel side
-          cp $HOME/susfs/kernel_patches/fs/* src/micode/fs/
-          cp $HOME/susfs/kernel_patches/include/linux/* src/micode/include/linux/
-          ( cd src/micode && patch -p1 --no-backup-if-mismatch --forward --fuzz=0 \
-              < $HOME/susfs/kernel_patches/50_add_susfs_in_gki-android13-5.15.patch )
-          test -z "$(find src/micode -name '*.rej' | head -1)" || { echo "50_ left .rej"; exit 1; }
-          # config
-          ./src/kernel/scripts/config --file src/micode/out/.config 2>/dev/null || true
+          cp "$HOME/susfs/kernel_patches/fs/"* "$K/fs/"
+          cp "$HOME/susfs/kernel_patches/include/linux/"* "$K/include/linux/"
+          ( cd "$K" && patch -p1 --no-backup-if-mismatch --forward --fuzz=0 \
+              < "$HOME/susfs/kernel_patches/50_add_susfs_in_gki-android13-5.15.patch" )
+          test -z "$(find "$K" -name '*.rej' | head -1)" || { echo "50_ left .rej"; exit 1; }
           for c in CONFIG_KSU=y CONFIG_KSU_SUSFS=y; do
-            grep -q "^$c" src/micode/arch/arm64/configs/vendor/creek_GKI.config || \
-              echo "$c" >> src/micode/arch/arm64/configs/vendor/creek_GKI.config
+            grep -q "^$c" "$K/arch/arm64/configs/vendor/creek_GKI.config" || echo "$c" >> "$K/arch/arm64/configs/vendor/creek_GKI.config"
           done
 
-      - name: BORE + kernel name
+      - name: build (Image + kernel modules, hard gates)
         run: |
           set -e
-          # BORE 7.0.0 (KABI-safe via ANDROID_KABI_USE on sched_entity)
-          ( cd src/micode && patch -p1 --no-backup-if-mismatch --forward < ${{ github.workspace }}/patches/kernel/10-bore-7.0.0-515-kabi.patch )
-          # kernel name
-          grep -q 'CONFIG_LOCALVERSION' src/micode/arch/arm64/configs/vendor/creek_GKI.config || cat >> src/micode/arch/arm64/configs/vendor/creek_GKI.config << 'EOF'
+          TC="$HOME/toolchains/clang-r450784e/bin"
+          ./scripts/build.sh "$PWD/src/kernel" "$PWD/out" "$(nproc)"
+          echo "kernelrelease: $(make -s -C src/kernel O=$PWD/out CC=$TC/clang LD=$TC/ld.lld ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- LLVM_IAS=1 LOCALVERSION= kernelrelease)"
+          grep -E '^CONFIG_(LOCALVERSION|SCHED_BORE)=' out/.config
 
-# kernel name
-CONFIG_LOCALVERSION="-Moi-de-Croix"
-CONFIG_LOCALVERSION_AUTO=n
-EOF
-
-      - name: build (Image + modules)
+      - name: build the gap-closure modules (mmrm, dataipa, datarmnet, securemsm, video, wlan-platform)
         run: |
           set -e
-          ./scripts/build.sh "$PWD/src/micode" "$PWD/out" $(nproc)
-
-      - name: build the techpack modules (audio/camera/wlan/gap-closure set)
-        run: |
-          set -e
-          TC=$HOME/toolchains/clang-r450784e/bin
-          K=$PWD/src/micode
-          O=$PWD/out
+          TC="$HOME/toolchains/clang-r450784e/bin"
+          K=$PWD/src/kernel; O=$PWD/out
           TV=(CC="$TC/clang" LD="$TC/ld.lld" AR="$TC/llvm-ar" NM="$TC/llvm-nm"
               OBJCOPY="$TC/llvm-objcopy" OBJDUMP="$TC/llvm-objdump" STRIP="$TC/llvm-strip"
               READELF="$TC/llvm-readelf" LLVM_IAS=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu-)
-          build_mod() {
-            local dir=$1; shift
-            ( cd "$K" && make O="$O" "${TV[@]}" M="$dir" "$@" modules ) \
-              || echo "WARN: $dir failed to build"
-          }
-          # the gap-closure set: those with a Kbuild in the vendored tree
-          for d in src/mmrm-driver/driver src/mmrm-driver/test src/dataipa/drivers/platform/msm/gsi \
-                   src/dataipa/drivers/platform/msm/ipa/ipa_clients src/dataipa/drivers/platform/msm/ipa \
-                   src/datarmnet/core src/datarmnet-ext/wlan src/graphics-kernel src/video-driver \
-                   src/securemsm-kernel src/wlan-platform; do
-            if [ -e "$d" ]; then build_mod "$PWD/$d" || true; fi
-          done
+          b() { echo "--- $1"; ( cd "$K" && make O="$O" "${TV[@]}" M="$PWD/$1" "${@:2}" modules ) 2>&1 | grep -E 'error:|ERROR' | head -3 || true; }
+          b src/mmrm-driver/driver CONFIG_MSM_MMRM=y MMRM_ROOT="$PWD/src/mmrm-driver/driver"
+          b src/mmrm-driver/test   CONFIG_MSM_MMRM=y MMRM_ROOT="$PWD/src/mmrm-driver/driver"
+          b src/dataipa/drivers/platform/msm/ipa CONFIG_IPA3=m IPA_KDIR="$PWD/src/dataipa/drivers/platform/msm/ipa"
+          b src/dataipa/drivers/platform/msm/ipa/ipa_clients
+          b src/dataipa/drivers/platform/msm/gsi
+          b src/datarmnet/core
+          b src/datarmnet-ext/wlan KBUILD_EXTRA_SYMBOLS="$PWD/src/datarmnet/core/Module.symvers"
+          b src/dataipa/drivers/platform/msm/ipa/ipa_clients KBUILD_EXTRA_SYMBOLS="$PWD/src/dataipa/drivers/platform/msm/ipa/Module.symvers"
+          b src/dataipa/drivers/platform/msm/gsi KBUILD_EXTRA_SYMBOLS="$PWD/src/dataipa/drivers/platform/msm/ipa/Module.symvers"
+          b src/video-driver VIDEO_ROOT="$PWD/src/video-driver" KBUILD_EXTRA_SYMBOLS="$PWD/src/mmrm-driver/driver/Module.symvers"
+          b src/securemsm-kernel
+          echo "built .ko:"; find src -name '*.ko' -printf '%f\n' | sort | tr '\n' ' '; echo
 
-      - name: package AnyKernel3 (erofs vendor_dlkm)
-        if: ${{ inputs.output == 'anykernel' }}
+      - name: package AnyKernel3 (Image + erofs vendor_dlkm) or Image only
         run: |
           set -e
-          # vendor_dlkm.img (erofs, 267 modules) — built from the gate-passing set
-          bash scripts/make-vendor-dlkm.sh "$PWD/out" "$PWD/vendor_dlkm.img" || \
-            echo "WARN: vendor_dlkm image skipped (build the set first)"
-          # AnyKernel3 zip with the erofs image inside
-          ./scripts/package-ak3.sh "$PWD/out" "$PWD/vendor_dlkm.img" \
-            "creek-5.15.227-Moi-de-Croix-${{ inputs.variant }}-AnyKernel3.zip"
-
-      - name: stage artefacts
-        run: |
-          mkdir -p dist
-          cp out/arch/arm64/boot/Image dist/Image
-          sha256sum dist/Image > dist/Image.sha256
-          if [ -f creek-5.15.227-Moi-de-Croix-${{ inputs.variant }}-AnyKernel3.zip ]; then
-            cp creek-5.15.227-Moi-de-Croix-${{ inputs.variant }}-AnyKernel3.zip dist/
+          TC="$HOME/toolchains/clang-r450784e/bin"
+          K=$PWD/src/kernel; O=$PWD/out
+          if [ "${{ inputs.output }}" = "anykernel" ]; then
+            # erofs vendor_dlkm image: the 267 device names (built + 18 stock prebuilts)
+            bash scripts/make-vendor-dlkm.sh "$O" "$PWD/prebuilts" "$O/vendor_dlkm.img"
+            ./scripts/package.sh "$O" full "$O/vendor_dlkm.img" \
+              "creek-5.15.227-Moi-de-Croix-${{ inputs.variant }}-AnyKernel3.zip"
+          else
+            ./scripts/package.sh "$O" image "" \
+              "creek-5.15.227-Moi-de-Croix-${{ inputs.variant }}-image.zip"
           fi
-          ls -la dist
 
-      - name: upload
+      - name: upload artefacts
         uses: actions/upload-artifact@v4
         with:
-          name: creek-${{ inputs.variant }}-${{ inputs.output }}
-          path: dist/*
+          name: creek-Moi-de-Croix-${{ inputs.variant }}-${{ inputs.output }}
+          path: |
+            out/arch/arm64/boot/Image
+            out/vendor_dlkm.img
+            scripts/creek-5.15.227-Moi-de-Croix-*.zip
           if-no-files-found: error
