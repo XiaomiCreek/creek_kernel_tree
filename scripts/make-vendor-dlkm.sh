@@ -20,10 +20,14 @@ trap 'rm -rf "$W"' EXIT
 mkdir -p "$W/etc" "$W/lib/modules"
 
 echo "== 1. modules: ours from the build + stock from prebuilts"
-# 1a. everything the build produced, stripped
+# 1a. everything the build produced (out/ + the gap-closure modules built in src/)
 find "$OUT" -name '*.ko' | while read -r k; do
     b=$(basename "$k")
     cp -a "$k" "$W/lib/modules/$b"
+done
+find "$HERE/../src" -name '*.ko' | while read -r k; do
+    b=$(basename "$k")
+    [ -f "$W/lib/modules/$b" ] || cp -a "$k" "$W/lib/modules/$b"
 done
 # 1b. the stock set overrides ours (they are the ones the gate keeps as stock)
 find "$STOCK" -name '*.ko' | while read -r k; do
@@ -47,13 +51,15 @@ assert not dup, f"duplicates: {dup}"
 kv = {}
 for line in open(os.path.join(outdir, "vmlinux.symvers")):
     f = line.split("\t")
-    if len(f) > 1: kv[f[1].strip()] = f[0].strip().lower()
+    if len(f) > 1: kv[f[1].strip()] = int(f[0].strip(), 16) & 0xFFFFFFFF
 def versions(p):
     out = subprocess.run(["modprobe", "--dump-modversions", p], capture_output=True, text=True).stdout
     dd = {}
     for l in out.splitlines():
         b = l.split("\t")
-        if len(b) == 2: dd[b[1].strip()] = b[0].strip().lower()
+        if len(b) == 2:
+            try: dd[b[1].strip()] = int(b[0].strip(), 16) & 0xFFFFFFFF
+            except ValueError: pass
     return dd
 def exports(p):
     out = subprocess.run(["nm", "-p", "--defined-only", p], capture_output=True, text=True).stdout
