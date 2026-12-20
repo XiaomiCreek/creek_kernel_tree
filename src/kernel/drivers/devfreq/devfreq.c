@@ -1416,9 +1416,11 @@ static ssize_t governor_store(struct device *dev, struct device_attribute *attr,
 	if (df->governor == governor) {
 		ret = 0;
 		goto out;
-	} else if (IS_SUPPORTED_FLAG(governor->flags, IMMUTABLE)) {
-		/* creek: an immutable current governor (kgsl's msm-adreno-tz) may be
-		 * replaced by a user-selectable governor, e.g. adreno-ondemand */
+	} else if (IS_SUPPORTED_FLAG(governor->flags, IMMUTABLE) &&
+		   IS_SUPPORTED_FLAG(df->governor->flags, IMMUTABLE)) {
+		/* creek: an immutable governor (kgsl's msm-adreno-tz) may be replaced
+		 * by a user-selectable one and switched back to from it; the lock
+		 * only holds between two immutable governors (e.g. passive) */
 		ret = -EINVAL;
 		goto out;
 	}
@@ -1489,22 +1491,24 @@ static ssize_t available_governors_show(struct device *d,
 	 * The devfreq with immutable governor (e.g., passive) shows
 	 * only own governor.
 	 */
-	if (IS_SUPPORTED_FLAG(df->governor->flags, IMMUTABLE)) {
-		count = scnprintf(&buf[count], DEVFREQ_NAME_LEN,
-				  "%s ", df->governor->name);
-	/*
-	 * The devfreq device shows the registered governor except for
-	 * immutable governors such as passive governor .
-	 */
-	} else {
+	{
 		struct devfreq_governor *governor;
 
+		/*
+		 * creek: an IMMUTABLE governor can be the device default (kgsl's
+		 * msm-adreno-tz) and yet be replaceable by a mutable one. List
+		 * every non-immutable governor, and the current one if it would
+		 * otherwise be missing (so the default is still visible).
+		 */
 		list_for_each_entry(governor, &devfreq_governor_list, node) {
 			if (IS_SUPPORTED_FLAG(governor->flags, IMMUTABLE))
 				continue;
 			count += scnprintf(&buf[count], (PAGE_SIZE - count - 2),
 					   "%s ", governor->name);
 		}
+		if (IS_SUPPORTED_FLAG(df->governor->flags, IMMUTABLE))
+			count += scnprintf(&buf[count], (PAGE_SIZE - count - 2),
+					   "%s ", df->governor->name);
 	}
 
 	mutex_unlock(&devfreq_list_lock);
