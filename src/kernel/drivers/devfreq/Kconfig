@@ -66,6 +66,12 @@ config DEVFREQ_GOV_USERSPACE
 	  Otherwise, the governor does not change the frequency
 	  given at the initialization.
 
+config DEVFREQ_GOV_ADRENO_ONDEMAND
+	tristate "Adreno GPU ondemand"
+	help
+	  GPU-flavoured ondemand governor for kgsl devfreq devices
+	  (echo adreno-ondemand > /sys/class/devfreq/kgsl-3d0/governor).
+
 config DEVFREQ_GOV_PASSIVE
 	tristate "Passive"
 	help

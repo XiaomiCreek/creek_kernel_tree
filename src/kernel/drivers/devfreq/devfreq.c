@@ -1416,8 +1416,9 @@ static ssize_t governor_store(struct device *dev, struct device_attribute *attr,
 	if (df->governor == governor) {
 		ret = 0;
 		goto out;
-	} else if (IS_SUPPORTED_FLAG(df->governor->flags, IMMUTABLE)
-		|| IS_SUPPORTED_FLAG(governor->flags, IMMUTABLE)) {
+	} else if (IS_SUPPORTED_FLAG(governor->flags, IMMUTABLE)) {
+		/* creek: an immutable current governor (kgsl's msm-adreno-tz) may be
+		 * replaced by a user-selectable governor, e.g. adreno-ondemand */
 		ret = -EINVAL;
 		goto out;
 	}
