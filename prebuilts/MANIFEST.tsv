@@ -1,7 +1,8 @@
 # module	sha256	size	vermagic	module_layout	why_it_is_a_blob
-bt_fm_slim.ko	f3a387f7820b52fcf3beeadf454695102c19d1205256a5d77426d7efd7f51421	51096	5.15.167	0x0222dd63	BT: no adapted source
-btpower.ko	68176c4d1306e917842bda07169f06bddf2fe3c776d92a6112fb2780377212b5	64880	5.15.167	0x0222dd63	BT: no adapted source
+bt_fm_slim.ko	f3a387f7820b52fcf3beeadf454695102c19d1205256a5d77426d7efd7f51421	51096	5.15.167	0x0222dd63	bt: no adapted source
+btpower.ko	68176c4d1306e917842bda07169f06bddf2fe3c776d92a6112fb2780377212b5	64880	5.15.167	0x0222dd63	bt: no adapted source
 msm_drm.ko	437e09da6ce0b4735500dd9495ba8a2cefc97fddf9f205e4d723c20a1bd6a6aa	4612376	5.15.167	0x0222dd63	Xiaomi display layer: msm/mi_disp never published
+msm_video.ko	004cdd6d107b8c0173947bddbcebe40c500840d8105a90de10534bd287007eea	1195288	5.15.167	0x0222dd63	video: donor rebuild broke screen record; stock kept
 bootinfo.ko	4d1c69aafba33b9e96c51724fe9942f83b462d6774bf2d54376ecc13a9698e5b	20728	5.15.167	0x0222dd63	Xiaomi feature module: never published
 hardwareinfo.ko	6ec95de22385873c7f5e8bda8d3c9cfc45c6871363e39c0c0f3db88d51eef915	16232	5.15.167	0x0222dd63	Xiaomi feature module: never published
 swinfo.ko	bcedf62340ecd503315660352b74de1bd8336df408de690815999fccfad5286e	60944	5.15.167	0x0222dd63	Xiaomi feature module: never published
@@ -13,11 +14,11 @@ millet_pkg.ko	86eb9de5600e09b8be28fe11ba7f5188d243e9be32d67ba46d630967e639c14c	2
 millet_sig.ko	2d611526f568e9b21138657996036ea1ac3a56282de06e00893a77f0464de3f4	17992	5.15.153	0x0222dd63	Xiaomi millet: never published
 binder_gki.ko	e8d05952ae67e4a2916826f12a9df6da152b06d283afe639a029d619cc7ada9b	23968	5.15.153	0x0222dd63	stock firmware module: no adapted source
 msm_kgsl.ko	75b6e9662d94e74ded0b4933c8038b9be05574cb634f76ac8e73b21469810a69	2788888	5.15.167	0x0222dd63	GPU: donor rebuild crashed surfaceflinger in libGLESv2_adreno
-radio-i2c-rtc6226-qca.ko	79e6719b8ab0ce86b2b16e5e0444c7af942405e4a0ee53422a4804e145eb01b1	87744	5.15.167	0x0222dd63	FM radio: no adapted source
+radio-i2c-rtc6226-qca.ko	79e6719b8ab0ce86b2b16e5e0444c7af942405e4a0ee53422a4804e145eb01b1	87744	5.15.167	0x0222dd63	stock firmware module: no adapted source
 lct_tp.ko	e8694a747f56f1d32023d306b8f554ed884876993c85e2dc5a07d7c1f064cac5	87232	5.15.167	0x0222dd63	Xiaomi touch layer: no source
 nt36672s_spi.ko	e534e4f6eb14b01feca58e61a1edca9737f59fb35ef6dd62bdefbcdc24e99e14	598752	5.15.167	0x0222dd63	Xiaomi touch layer: no source
 td4376_spi.ko	abdc2faef8466ea31f95328ebfb37b2504599f1be658eddf3579adb34b5a2731	564048	5.15.167	0x0222dd63	Xiaomi touch layer: no source
 xiaomi_tp.ko	4a570bb09eb941df4655e1649e11f5f2ece2561d2b41d2b3189ef86537c7ee40	42112	5.15.167	0x0222dd63	Xiaomi touch layer: no source
-qca_cld3_wlan.ko	0788a7a78fa844b284548f8b31681f4512e6dc3fb4618bb60daff7394f17cd39	14418896	5.15.167	0x0222dd63	wlan firmware: no adapted source
+qca_cld3_wlan.ko	0788a7a78fa844b284548f8b31681f4512e6dc3fb4618bb60daff7394f17cd39	14418896	5.15.167	0x0222dd63	wlan platform chain: no adapted source
 mi_memory.ko	db65e46e766bd82674fd7eb4f38be0e8da3594a05b8c383689df4661ee7ef050	68440	5.15.167	0x0222dd63	Xiaomi feature: never published
 mi_thermal_interface.ko	c35a77bea8693888d542c6890434aedad845d6fdaf86961ac8e26461c77e4dfc	123352	5.15.167	0x0222dd63	Xiaomi feature: never published
