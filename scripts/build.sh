@@ -13,6 +13,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 SRC=${1:-$HERE/rebuild/micode}
 OUT=${2:-$HERE/out}
 J=$(nproc)
+VARIANT=${VARIANT:-vanilla}   # vanilla | ksunext (adds config/ksunext.config)
 [ $# -ge 3 ] && J=$3
 
 TC=${TC:-$(cd "$HERE/.." && pwd)/toolchains/clang-r450784e/bin}
@@ -30,6 +31,12 @@ echo "== 1. configure"
 make O="$OUT" "${TV[@]}" gki_defconfig >/dev/null
 "$SRC/scripts/kconfig/merge_config.sh" -m -O "$OUT" "$OUT/.config" \
         arch/arm64/configs/vendor/creek_GKI.config >/dev/null 2>&1
+if [ "$VARIANT" = "ksunext" ]; then
+    "$SRC/scripts/kconfig/merge_config.sh" -m -O "$OUT" "$OUT/.config" "$HERE/../config/ksunext.config" >/dev/null 2>&1
+fi
+"$SRC/scripts/config" --file "$OUT/.config" -e SCHED_BORE
+"$SRC/scripts/config" --file "$OUT/.config" --set-str LOCALVERSION "-Moi-de-Croix"
+"$SRC/scripts/config" --file "$OUT/.config" -d LOCALVERSION_AUTO
 "$SRC/scripts/config" --file "$OUT/.config" -d WERROR
 make O="$OUT" "${TV[@]}" olddefconfig >/dev/null
 
