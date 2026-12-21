@@ -1,0 +1,15 @@
+__crc_wcd_mbhc_jack_report = 0xd8cbe61b;
+__crc_wcd_enable_curr_micbias = 0x6f03979d;
+__crc_wcd_cancel_btn_work = 0xd6afdbdd;
+__crc_wcd_swch_level_remove = 0xe3ff65ab;
+__crc_wcd_mbhc_get_impedance = 0xc0703915;
+__crc_wcd_mbhc_hs_elec_irq = 0x8c560c6a;
+__crc_wcd_mbhc_report_plug = 0xb6a5ab2c;
+__crc_wcd_mbhc_elec_hs_report_unplug = 0x88476878;
+__crc_wcd_mbhc_find_plug_and_report = 0xc13a9261;
+__crc_wcd_mbhc_get_button_mask = 0x8a571d38;
+__crc_wcd_mbhc_start = 0xc25b7153;
+__crc_wcd_mbhc_stop = 0x1b862a60;
+__crc_wcd_mbhc_init = 0xf8658e81;
+__crc_wcd_mbhc_deinit = 0x01510624;
+__crc_wcd_mbhc_adc_init = 0xf80f4ea5;

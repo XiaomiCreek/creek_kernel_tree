@@ -1,0 +1,12 @@
+__crc_wcd937x_soc_get_mbhc = 0xc235dff2;
+__crc_wcd937x_get_micb_vout_ctl_val = 0x0d992a40;
+__crc_wcd937x_mbhc_micb_adjust_voltage = 0xe20de037;
+__crc_wcd937x_micbias_control = 0xd9c3f485;
+__crc_wcd937x_info_create_codec_entry = 0x5ac108f3;
+__crc_wcd937x_mbhc_get_impedance = 0x3f42acb4;
+__crc_wcd937x_mbhc_hs_detect = 0x4e1e6af9;
+__crc_wcd937x_mbhc_hs_detect_exit = 0xacc62b07;
+__crc_wcd937x_mbhc_ssr_down = 0xb555dbe0;
+__crc_wcd937x_mbhc_post_ssr_init = 0x5d9b5bce;
+__crc_wcd937x_mbhc_init = 0xeed24aee;
+__crc_wcd937x_mbhc_deinit = 0x05b5b6e7;

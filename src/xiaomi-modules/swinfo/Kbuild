@@ -1,0 +1,3 @@
+ccflags-y += -I$(src) -DCONFIG_LTO=1 -DCONFIG_QCOM_MINIDUMP=1
+obj-m += swinfo.o
+swinfo-objs := swinfo_func.o

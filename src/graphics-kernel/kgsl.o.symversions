@@ -1,0 +1,4 @@
+__crc_kgsl_gpu_frame_count = 0xdbdf76b2;
+__crc_kgsl_add_rcu_notifier = 0x8b1fce93;
+__crc_kgsl_del_rcu_notifier = 0x0e46dbf8;
+__crc_kgsl_get_stats = 0xa1452604;

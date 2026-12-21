@@ -1,0 +1,3 @@
+__crc_wsa881x_get_temp = 0xaadf495d;
+__crc_wsa881x_init_thermal = 0x379a93e7;
+__crc_wsa881x_deinit_thermal = 0x188a9249;

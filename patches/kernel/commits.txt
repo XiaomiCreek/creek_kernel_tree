@@ -1,0 +1,51 @@
+990829b73b4e09ccf5323b728936e56c5d882505
+  kusonekoworld-max <kusonekoworld@gmail.com>
+  creek: let BENGAL select the BCM voter, so icc-bcm-voter.ko can build
+  modules.list.msm.creek ships icc-bcm-voter.ko, but INTERCONNECT_QCOM_BCM_VOTER is a
+promptless tristate: no config file can enable it, only a select. The selectors were
+WAIPIO/KALAMA/CROW/SDXBAAGHA/KONA/LEMANS/MONACO_AUTO -- not BENGAL, which is the interconnect
+platform creek (khaje) uses. One line adds it; that is the mechanism a promptless tristate
+exists for.
+
+Verified: icc-bcm-voter.ko builds, vermagic 5.15.227, module_layout 0x0222dd63, 33 imports,
+0 unresolved against the 17,235 kernel exports plus the 287-module set.
+
+fec7ec68274c9e6193fd7ea7ed4b362fbc830d1b
+  kusonekoworld-max <kusonekoworld@gmail.com>
+  creek: make the port the branch's README
+  The fork's landing page was MiCode's "how to submit patches to Android Common Kernels"
+text, which says nothing about the 5.15.227 port that this branch contains. That text is
+preserved untouched as ACK-README.md; README.md now documents the port, its state, the
+synthetic-base trick that makes the LTS bump mergeable, and the two vendor-build contracts.
+
+No source file changes.
+
+47357f4c0cb7e38c2ac178c83343ccd088af97dc
+  kusonekoworld-max <kusonekoworld@gmail.com>
+  creek: document the 5.15.227 port and how to rebuild it
+  States what the branch is, the synthetic-base trick that makes the LTS bump a 72-conflict
+merge instead of 804, the two toolchain facts that silently produce an unusable kernel, and
+the two vendor-build contracts (cppflags-y; object lists gated on make variables) that make a
+plain make M= build compile half a techpack.
+
+8a77bc127fdb5c86f169a1451f18e6653e256906
+  kusonekoworld-max <kusonekoworld@gmail.com>
+  creek: build fixes for the 5.15.227 tree under clang 14
+  - walt: SCHED_PRINT casts its argument to u64 (format %llu)
+- minidump_log, xm_smart_chg, lc_adaptive_poweroff_voltage: implicit-int
+  declarations given an explicit int (clang 14 makes -Wimplicit-int an error)
+- zram: init_pages_life(void) (strict-prototypes)
+- drivers/android/vendor_hooks.c: take ACK 5.15.227 verbatim; it declares and
+  exports the fs/blk/asoc/reboot vendor hooks that 5.15.227 callers use, and the
+  BSP copy predates them (vmlinux link otherwise has ~50 undefined __traceiter_*)
+
+Full build: Image 48,896,512 B (Full LTO, CFI), 283 modules,
+module_layout 0x0222dd63, vermagic 5.15.227.
+
+9909bfe72ea220cac8e5852d601f226ed03e2364
+  kusonekoworld-max <kusonekoworld@gmail.com>
+  creek: Xiaomi BSP drop applied on Android13-5.15.167
+  Synthetic commit: tree = creek-167 (Xiaomi's squashed drop), parent = ACK 5.15.167,
+so that a merge with ACK android13-5.15-lts uses the BSP's real base as the
+merge base instead of the accidental 5.15.78 base in the upstream repo.
+

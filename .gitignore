@@ -1,0 +1,31 @@
+/out/
+/rebuild/
+/rebuild-test/
+/ak3/
+/stock-ko/
+
+# build outputs left in the vendored trees by make M=<dir> modules
+*.o
+*.ko
+*.mod
+*.mod.c
+*.o.cmd
+*.o.d
+*.o.symversions
+.modules.order.cmd
+.Module.symvers.cmd
+.mod.cmd
+.ko.cmd
+modules.order
+Module.symvers
+.tmp_versions/
+*.mod.cmd
+.*.cmd
+src/wlan-src
+
+# scratch build dirs
+/.newvd/
+/.vdimg-build/
+/.vdx/
+/stock-ko/
+/relink.log

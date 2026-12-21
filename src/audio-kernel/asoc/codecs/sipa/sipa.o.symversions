@@ -1,0 +1,8 @@
+__crc_sipa_multi_channel_load_fw = 0x4bd34a4c;
+__crc_sipa_multi_channel_power_on_and_set_scene = 0xf8a6c89b;
+__crc_sipa_multi_channel_power_off = 0xece2badc;
+__crc_sipa_get_channels = 0x100f8c69;
+__crc_sipa_multi_channel_reg_dump = 0x4b1fa717;
+__crc_sipa_i2c_probe = 0x504d8b41;
+__crc_sipa_i2c_remove = 0x3db3f8f9;
+__crc_sipa_i2c_shutdown = 0x910ec5b7;

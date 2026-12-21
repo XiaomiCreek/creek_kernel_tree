@@ -1,0 +1,74 @@
+diff --git a/qcacld-3.0/Kbuild b/qcacld-3.0/Kbuild
+index ac1bffd..ded5115 100644
+--- a/qcacld-3.0/Kbuild
++++ b/qcacld-3.0/Kbuild
+@@ -2177,7 +2177,8 @@ HTT_DIR :=      core/dp/htt
+ HTT_INC :=      -I$(WLAN_ROOT)/$(HTT_DIR)
+ 
+ ifneq (y,$(filter y,$(CONFIG_LITHIUM) $(CONFIG_BERYLLIUM)))
+-HTT_OBJS := $(HTT_DIR)/htt_tx.o \
++HTT_OBJS := $(HTT_DIR)/htt_tx_resume_shim.o \
++             $(HTT_DIR)/htt_tx.o \
+             $(HTT_DIR)/htt.o \
+             $(HTT_DIR)/htt_t2h.o \
+             $(HTT_DIR)/htt_h2t.o \
+diff --git a/qcacld-3.0/configs/default_config.h b/qcacld-3.0/configs/default_config.h
+index 50f0a6e..e1d25fc 100644
+--- a/qcacld-3.0/configs/default_config.h
++++ b/qcacld-3.0/configs/default_config.h
+@@ -59,3 +59,18 @@
+ #define WLAN_SCHED_REDUCTION_LIMIT 0
+ #define WMI_MULTI_MAC_SVC 1
+ #define __linux__ 1
++
++/* CREEK_TRANSLATED_CPPFLAGS: mainline kbuild ignores `cppflags-y`, which this tree uses for
++ * its feature defines (Kbuild:3167 `cppflags-y += -DFEATURE_RUNTIME_PM`, :3306
++ * `cppflags-$(CONFIG_QCACLD_WLAN_LFR3) += -DWLAN_FEATURE_ROAM_OFFLOAD`, ...). A plain
++ * `make M=` build therefore compiles half the feature set. These mirror the unconditional
++ * `cppflags-y` line plus the two conditional ones the creek profile enables. */
++#ifndef FEATURE_RUNTIME_PM
++#define FEATURE_RUNTIME_PM
++#endif
++#ifndef WLAN_FEATURE_ROAM_OFFLOAD
++#define WLAN_FEATURE_ROAM_OFFLOAD
++#endif
++#ifndef WLAN_FEATURE_CONNECTIVITY_LOGGING
++#define WLAN_FEATURE_CONNECTIVITY_LOGGING
++#endif
+diff --git a/qcacld-3.0/core/dp/htt/htt_tx_resume_shim.c b/qcacld-3.0/core/dp/htt/htt_tx_resume_shim.c
+new file mode 100755
+index 0000000..d089eb7
+--- /dev/null
++++ b/qcacld-3.0/core/dp/htt/htt_tx_resume_shim.c
+@@ -0,0 +1,31 @@
++/*
++ * SPDX-License-Identifier: GPL-2.0-only
++ *
++ * creek: one out-of-line definition for htt_tx_resume_handler().
++ *
++ * Why it is missing: this tree contradicts itself for a profile with CONFIG_HL_DP_SUPPORT=y.
++ *   qcacld-3.0/core/dp/htt/htt_internal.h  under CONFIG_HL_SUPPORT -> `static inline {}`
++ *   qcacld-3.0/core/dp/htt/htt_tx.c        under #ifndef CONFIG_HL_SUPPORT + FEATURE_RUNTIME_PM
++ *                                          -> the real definition
++ *   qcacld-3.0/core/dp/htt/htt.c:804       assigns
++ *                                          connect.EpCallbacks.ep_resume_tx_queue
++ *                                          = htt_tx_resume_handler, unguarded
++ * So with HL support on, htt_tx.o carries only the inline stub while htt.c needs an external
++ * symbol, and modpost reports it undefined.
++ *
++ * The body is the vendor's own: htt_internal.h decides what "resume the tx queue" means here
++ *   #ifdef ATH_11AC_TXCOMPACT -> HTT_TX_SCHED(pdev) = htt_tx_sched(pdev)
++ *   #else                      -> HTT_TX_SCHED(pdev) = no-op
++ * and this build does not define ATH_11AC_TXCOMPACT (htt_tx_sched is compiled out of
++ * htt_tx.o, verified with nm), so the correct behaviour is the vendor's documented no-op for
++ * a queue that is never parked. Calling htt_tx_sched() here would be wrong AND unlinkable.
++ */
++#include <linux/kernel.h>
++
++#include "htt_internal.h"
++
++void htt_tx_resume_handler(void *context)
++{
++	/* HTT_TX_SCHED expands to nothing without ATH_11AC_TXCOMPACT */
++	HTT_TX_SCHED((struct htt_pdev_t *)context);
++}

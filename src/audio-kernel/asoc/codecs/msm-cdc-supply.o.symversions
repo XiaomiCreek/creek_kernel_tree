@@ -1,0 +1,13 @@
+__crc_msm_cdc_is_ondemand_supply = 0xd2fd5e10;
+__crc_msm_cdc_set_supply_min_voltage = 0x58535416;
+__crc_msm_cdc_disable_ondemand_supply = 0xb16e5581;
+__crc_msm_cdc_enable_ondemand_supply = 0x695eff20;
+__crc_msm_cdc_set_supplies_lpm_mode = 0xce9851d6;
+__crc_msm_cdc_disable_static_supplies = 0x0c116028;
+__crc_msm_cdc_release_supplies = 0xaca84eb9;
+__crc_msm_cdc_enable_static_supplies = 0x9674619b;
+__crc_msm_cdc_init_supplies = 0x04f47d7b;
+__crc_msm_cdc_init_supplies_v2 = 0xff7080ba;
+__crc_msm_cdc_get_power_supplies = 0x53c3d046;
+__crc_msm_cdc_init_wcd_supply = 0x14c1b48c;
+__crc_msm_cdc_enable_wcd_supply = 0x8befe5da;

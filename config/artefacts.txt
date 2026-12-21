@@ -1,0 +1,6 @@
+# reference build, 2026-12-17
+image 34ab1b197c2e45ff6b76c4e5551ada8e4f7373448b28606c3cb85b661435728b
+kernelrelease 5.15.227
+module_layout 0x0222dd63
+modules 287 (kernel) + 34 audio + 1 camera + 1 wlan
+toolchain clang-r450784e 14.0.7 (build 8508608)

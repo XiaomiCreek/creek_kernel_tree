@@ -1,0 +1,5 @@
+__crc_rouleur_soc_get_mbhc = 0x27d1e850;
+__crc_rouleur_get_micb_vout_ctl_val = 0xa5b77540;
+__crc_rouleur_mbhc_micb_adjust_voltage = 0xa34e2cc4;
+__crc_rouleur_micbias_control = 0xdd9f206b;
+__crc_rouleur_info_create_codec_entry = 0x96e9bb4f;

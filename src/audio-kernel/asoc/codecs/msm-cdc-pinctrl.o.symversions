@@ -1,0 +1,6 @@
+__crc_msm_cdc_get_gpio_state = 0x7f8b6958;
+__crc_msm_cdc_pinctrl_select_sleep_state = 0xcf4d2def;
+__crc_msm_cdc_pinctrl_select_alt_active_state = 0xd1d2f80f;
+__crc_msm_cdc_pinctrl_select_active_state = 0x7881a8d0;
+__crc_msm_cdc_pinctrl_get_state = 0x51aa496c;
+__crc_msm_cdc_pinctrl_set_wakeup_capable = 0x50919571;

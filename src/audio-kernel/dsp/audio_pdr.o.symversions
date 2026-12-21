@@ -1,0 +1,2 @@
+__crc_audio_pdr_service_register = 0xe4555ceb;
+__crc_audio_pdr_service_deregister = 0x386bf0da;

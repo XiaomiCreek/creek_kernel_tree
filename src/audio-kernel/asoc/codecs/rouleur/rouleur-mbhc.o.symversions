@@ -1,0 +1,7 @@
+__crc_rouleur_mbhc_get_impedance = 0xb133fac9;
+__crc_rouleur_mbhc_hs_detect = 0x7b78cea1;
+__crc_rouleur_mbhc_hs_detect_exit = 0x437f158f;
+__crc_rouleur_mbhc_ssr_down = 0x477544ef;
+__crc_rouleur_mbhc_post_ssr_init = 0xca511b3b;
+__crc_rouleur_mbhc_init = 0xb8e14e21;
+__crc_rouleur_mbhc_deinit = 0x1b0ed775;

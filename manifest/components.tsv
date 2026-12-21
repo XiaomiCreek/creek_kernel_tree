@@ -1,0 +1,12 @@
+# component	dir	fork	branch	sha	upstream	upstream_branch
+kernel	micode	https://github.com/kusonekoworld-max/Xiaomi_Kernel_OpenSource	creek-5.15.227	990829b73b4e09ccf5323b728936e56c5d882505	https://github.com/MiCode/Xiaomi_Kernel_OpenSource	creek-v-oss
+dt	kernel_devicetree	https://github.com/kusonekoworld-max/kernel_devicetree	creek-v-oss	876ee33106486439545e270d013f372785da198d	https://github.com/MiCode/kernel_devicetree	creek-v-oss
+build	kernel_build	https://github.com/kusonekoworld-max/kernel_build	creek-v-oss	7bb6787d162a7db8e31e0730c20efa22820b1773	https://github.com/MiCode/kernel_build	creek-v-oss
+camera	vendor_qcom_opensource_camera-kernel	https://github.com/kusonekoworld-max/vendor_qcom_opensource_camera-kernel	creek-v-oss	391e8c12695ed5a4e852d6cde05b61259704612d	https://github.com/MiCode/vendor_qcom_opensource_camera-kernel	creek-v-oss
+audio	vendor_qcom_opensource_audio-kernel	https://github.com/kusonekoworld-max/vendor_qcom_opensource_audio-kernel	creek-v-oss	ffd03993fcbb415a1dc532af9f49308d6b537cf8	https://github.com/MiCode/vendor_qcom_opensource_audio-kernel	creek-v-oss
+data	vendor_qcom_opensource_data-kernel	https://github.com/kusonekoworld-max/vendor_qcom_opensource_data-kernel	creek-v-oss	671aa19276342a0a05d2f777a0332a7ff07dbb7b	https://github.com/MiCode/vendor_qcom_opensource_data-kernel	creek-v-oss
+wlan	vendor_qcom_opensource_wlan	https://github.com/kusonekoworld-max/vendor_qcom_opensource_wlan	creek-v-oss	d25196c3ee5e31e524451e75abaf980a2be33f10	https://github.com/MiCode/vendor_qcom_opensource_wlan	creek-v-oss
+display	vendor_opensource_display-drivers	https://github.com/kusonekoworld-max/vendor_opensource_display-drivers	creek-v-oss	ee8aa3ac08e8beab3de282b0e3b5e77f55ebe5e2	https://github.com/MiCode/vendor_opensource_display-drivers	creek-v-oss
+dt_display	vendor_qcom_proprietary_display-devicetree	https://github.com/kusonekoworld-max/vendor_qcom_proprietary_display-devicetree	creek-v-oss	f3b9d9f625498189616a751a1e8f77cbbd6c052b	https://github.com/MiCode/vendor_qcom_proprietary_display-devicetree	creek-v-oss
+dt_camera	vendor_qcom_proprietary_camera-devicetree	https://github.com/kusonekoworld-max/vendor_qcom_proprietary_camera-devicetree	creek-v-oss	d9a641fef5a6790357459bc60de01e42617c8a00	https://github.com/MiCode/vendor_qcom_proprietary_camera-devicetree	creek-v-oss
+wlan	vendor_qcom_opensource_wlan	https://github.com/kusonekoworld-max/vendor_qcom_opensource_wlan	creek-v-oss	d25196c3ee5e31e524451e75abaf980a2be33f10	https://github.com/MiCode/vendor_qcom_opensource_wlan	creek-v-oss

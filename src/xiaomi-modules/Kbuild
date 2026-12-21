@@ -1,0 +1,6 @@
+# Xiaomi ODM feature modules rebuilt from donor sources (gap-closure group 2).
+# Every module here is gated: gate_module.py PASS + compare_ko_v2 equivalence vs the
+# stock .ko (see JOURNAL entry (o)). Built out-of-tree with the stock-5.15.167 dialect
+# (-std=gnu89) so the codegen matches the stock binaries.
+
+obj-m += bootinfo/bootinfo.o hardwareinfo/hardwareinfo.o swinfo/swinfo.o mi_memory/mi_memory.o

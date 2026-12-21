@@ -1,0 +1,9 @@
+__crc_snd_event_client_register_v2 = 0x4d740857;
+__crc_snd_event_client_register = 0xb3c80c3e;
+__crc_snd_event_client_deregister = 0x0096bc03;
+__crc_snd_event_mstr_add_client = 0x13f90cdb;
+__crc_snd_event_master_register = 0xe78cdfa3;
+__crc_snd_event_master_register_v2 = 0xab45fa3f;
+__crc_snd_event_master_deregister = 0x55673a04;
+__crc_snd_event_notify_v2 = 0x3ac4fa12;
+__crc_snd_event_notify = 0x36796d69;
