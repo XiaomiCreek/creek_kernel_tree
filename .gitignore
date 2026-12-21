@@ -2,6 +2,8 @@
 /rebuild/
 /rebuild-test/
 /ak3/
+/scripts/ak3/
+/scripts/*.zip
 /stock-ko/
 
 # build outputs left in the vendored trees by make M=<dir> modules
