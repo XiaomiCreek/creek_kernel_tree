@@ -35,7 +35,7 @@ if [ "$VARIANT" = "ksunext" ]; then
     "$SRC/scripts/kconfig/merge_config.sh" -m -O "$OUT" "$OUT/.config" "$HERE/../config/ksunext.config" >/dev/null 2>&1
 fi
 "$SRC/scripts/config" --file "$OUT/.config" -e SCHED_BORE
-"$SRC/scripts/config" --file "$OUT/.config" --set-str LOCALVERSION "-Moi-de-Croix"
+"$SRC/scripts/config" --file "$OUT/.config" --set-str LOCALVERSION "-XiaomiCreek"
 "$SRC/scripts/config" --file "$OUT/.config" -d LOCALVERSION_AUTO
 "$SRC/scripts/config" --file "$OUT/.config" -d WERROR
 make O="$OUT" "${TV[@]}" olddefconfig >/dev/null

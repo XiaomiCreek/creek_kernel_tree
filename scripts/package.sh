@@ -18,7 +18,7 @@ NAME=${4:-}
 IMG=$OUT/arch/arm64/boot/Image
 [ -f "$IMG" ] || { echo "no Image in $OUT"; exit 1; }
 KREL=$(cd "$OUT" && make -s kernelrelease 2>/dev/null || echo "5.15.227")
-ZIP=${ZIP:-$HERE/creek-${KREL}-Moi-de-Croix-AnyKernel3.zip}
+ZIP=${ZIP:-$HERE/creek-${KREL}-XiaomiCreek-AnyKernel3.zip}
 
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
@@ -35,14 +35,14 @@ echo "== 2. anykernel.sh (creek, the flow that flashes)"
 cat > "$WORK/anykernel.sh" <<'EOF'
 ### AnyKernel3 Ramdisk Mod Script
 ## creek: POCO M7 4G / Redmi 15 4G (Xiaomi, SM6225 khaje) -- AnyKernel3 config
-## Linux 5.15.227-Moi-de-Croix
+## Linux 5.15.227-XiaomiCreek
 ## creek's boot.img has RAMDISK_SZ=0 (the ramdisk lives in init_boot/vendor_boot),
 ## so the install path is split_boot + flash_boot, never dump_boot.
 ## With vendor_dlkm.img present: flash_generic vendor_dlkm (erofs image, 267 modules).
 
 # global properties
 properties() { '
-kernel.string=Kernel 5.15.227-Moi-de-Croix for POCO M7 4G / Redmi 15 4G (creek) -- Image + erofs vendor_dlkm
+kernel.string=Kernel 5.15.227-XiaomiCreek for POCO M7 4G / Redmi 15 4G (creek) -- Image + erofs vendor_dlkm
 do.devicecheck=1
 device.name1=creek
 device.name2=creek_global
@@ -71,7 +71,7 @@ PATCH_VBMETA_FLAG=auto;
 # android13-5.15 GKI sanity guard (module_layout 0x0222dd63)
 kver=$(cat /proc/version | awk '{print $3}' | cut -d- -f1)
 case "$kver" in
-  5.15.*) ui_print " -> ROM is on $kver (5.15 GKI base OK) -- installing 5.15.227-Moi-de-Croix" ;;
+  5.15.*) ui_print " -> ROM is on $kver (5.15 GKI base OK) -- installing 5.15.227-XiaomiCreek" ;;
   *)      abort " -> Not a 5.15 GKI ROM ($kver) -- aborting to protect boot partition!" ;;
 esac
 

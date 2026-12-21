@@ -21,7 +21,7 @@ on:
           - image
 
 env:
-  KERNEL_NAME: Moi-de-Croix
+  KERNEL_NAME: XiaomiCreek
   KERNEL_VER: "5.15.227"
   TOOLCHAIN_URL: "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android-gs-bluejay-5.10-android13-qpr3/clang-r450784e.tar.gz"
   # KernelSU-Next "Wild" (pershoot dev-susfs) + SusFS v2.4.0 (pins from itel-rs4 v10 / poco-m7-kernel)
@@ -138,18 +138,18 @@ jobs:
             # erofs vendor_dlkm image: the 267 device names (built + 18 stock prebuilts)
             bash scripts/make-vendor-dlkm.sh "$O" "$PWD/prebuilts" "$O/vendor_dlkm.img"
             ./scripts/package.sh "$O" full "$O/vendor_dlkm.img" \
-              "creek-5.15.227-Moi-de-Croix-${{ inputs.variant }}-AnyKernel3.zip"
+              "creek-5.15.227-XiaomiCreek-${{ inputs.variant }}-AnyKernel3.zip"
           else
             ./scripts/package.sh "$O" image "" \
-              "creek-5.15.227-Moi-de-Croix-${{ inputs.variant }}-image.zip"
+              "creek-5.15.227-XiaomiCreek-${{ inputs.variant }}-image.zip"
           fi
 
       - name: upload artefacts
         uses: actions/upload-artifact@v4
         with:
-          name: creek-Moi-de-Croix-${{ inputs.variant }}-${{ inputs.output }}
+          name: creek-XiaomiCreek-${{ inputs.variant }}-${{ inputs.output }}
           path: |
             out/arch/arm64/boot/Image
             out/vendor_dlkm.img
-            scripts/creek-5.15.227-Moi-de-Croix-*.zip
+            scripts/creek-5.15.227-XiaomiCreek-*.zip
           if-no-files-found: error
