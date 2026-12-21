@@ -1495,20 +1495,16 @@ static ssize_t available_governors_show(struct device *d,
 		struct devfreq_governor *governor;
 
 		/*
-		 * creek: an IMMUTABLE governor can be the device default (kgsl's
-		 * msm-adreno-tz) and yet be replaceable by a mutable one. List
-		 * every non-immutable governor, and the current one if it would
-		 * otherwise be missing (so the default is still visible).
+		 * creek: list every registered governor, immutable ones included.
+		 * kgsl's msm-adreno-tz is IMMUTABLE yet replaceable at runtime, so
+		 * hiding immutable governors made it vanish from the app's picker
+		 * after switching away. Selecting an incompatible one still fails
+		 * cleanly in its event_handler (e.g. gpubw_mon refuses a non-busmon
+		 * device), so listing them all is safe.
 		 */
-		list_for_each_entry(governor, &devfreq_governor_list, node) {
-			if (IS_SUPPORTED_FLAG(governor->flags, IMMUTABLE))
-				continue;
+		list_for_each_entry(governor, &devfreq_governor_list, node)
 			count += scnprintf(&buf[count], (PAGE_SIZE - count - 2),
 					   "%s ", governor->name);
-		}
-		if (IS_SUPPORTED_FLAG(df->governor->flags, IMMUTABLE))
-			count += scnprintf(&buf[count], (PAGE_SIZE - count - 2),
-					   "%s ", df->governor->name);
 	}
 
 	mutex_unlock(&devfreq_list_lock);

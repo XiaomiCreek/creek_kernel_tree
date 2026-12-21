@@ -548,6 +548,16 @@ KBUILD_CFLAGS   := -Wall -Wundef -Werror=strict-prototypes -Wno-trigraphs \
 		   -Werror=implicit-function-declaration -Werror=implicit-int \
 		   -Werror=return-type -Wno-format-security \
 		   -std=gnu11
+# creek-neutron-laxness: clang 24 turns these into errors; the BSP was written for clang 14.
+# cc-option drops any flag the compiler does not know (the set differs per clang version).
+KBUILD_CFLAGS   += $(call cc-option,-Wno-error=int-conversion) \
+		   $(call cc-option,-Wno-error=incompatible-pointer-types) \
+		   $(call cc-option,-Wno-error=implicit-function-declaration) \
+		   $(call cc-option,-Wno-error=implicit-int) \
+		   $(call cc-option,-Wno-error=return-mismatch) \
+		   $(call cc-option,-Wno-error=declaration-missing-parameter-type) \
+		   $(call cc-option,-Wno-error=incompatible-function-pointer-types) \
+		   $(call cc-option,-Wno-error=enum-int-mismatch)
 KBUILD_CPPFLAGS := -D__KERNEL__
 KBUILD_AFLAGS_KERNEL :=
 KBUILD_CFLAGS_KERNEL :=
