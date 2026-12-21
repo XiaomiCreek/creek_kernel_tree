@@ -103,7 +103,7 @@ jobs:
         run: |
           set -e
           TC="$HOME/toolchains/clang-r450784e/bin"
-          ./scripts/build.sh "$PWD/src/kernel" "$PWD/out" "$(nproc)"
+          TC="$TC" VARIANT="${{ inputs.variant }}" ./scripts/build.sh "$PWD/src/kernel" "$PWD/out" "$(nproc)"
           echo "kernelrelease: $(make -s -C src/kernel O=$PWD/out CC=$TC/clang LD=$TC/ld.lld ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- LLVM_IAS=1 LOCALVERSION= kernelrelease)"
           grep -E '^CONFIG_(LOCALVERSION|SCHED_BORE)=' out/.config
 
@@ -111,11 +111,12 @@ jobs:
         run: |
           set -e
           TC="$HOME/toolchains/clang-r450784e/bin"
-          K=$PWD/src/kernel; O=$PWD/out
+          ROOT="$PWD"
+          K="$ROOT/src/kernel"; O="$ROOT/out"
           TV=(CC="$TC/clang" LD="$TC/ld.lld" AR="$TC/llvm-ar" NM="$TC/llvm-nm"
               OBJCOPY="$TC/llvm-objcopy" OBJDUMP="$TC/llvm-objdump" STRIP="$TC/llvm-strip"
               READELF="$TC/llvm-readelf" LLVM_IAS=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu-)
-          b() { echo "--- $1"; ( cd "$K" && make O="$O" "${TV[@]}" M="$PWD/$1" "${@:2}" modules ) 2>&1 | grep -E 'error:|ERROR' | head -3 || true; }
+          b() { echo "--- $1"; ( cd "$K" && make -j"$(nproc)" O="$O" "${TV[@]}" M="$ROOT/$1" "${@:2}" modules ) 2>&1 | grep -E 'error:|ERROR' | head -3 || true; }
           b src/mmrm-driver/driver CONFIG_MSM_MMRM=y MMRM_ROOT="$PWD/src/mmrm-driver/driver"
           b src/mmrm-driver/test   CONFIG_MSM_MMRM=y MMRM_ROOT="$PWD/src/mmrm-driver/driver"
           b src/dataipa/drivers/platform/msm/ipa CONFIG_IPA3=m IPA_KDIR="$PWD/src/dataipa/drivers/platform/msm/ipa"
