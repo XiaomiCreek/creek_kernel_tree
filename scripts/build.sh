@@ -33,6 +33,8 @@ make O="$OUT" "${TV[@]}" gki_defconfig >/dev/null
         arch/arm64/configs/vendor/creek_GKI.config >/dev/null 2>&1
 if [ "$VARIANT" = "ksunext" ]; then
     "$SRC/scripts/kconfig/merge_config.sh" -m -O "$OUT" "$OUT/.config" "$HERE/../config/ksunext.config" >/dev/null 2>&1
+else
+    "$SRC/scripts/config" --file "$OUT/.config" -d KSU -d KSU_SUSFS
 fi
 "$SRC/scripts/config" --file "$OUT/.config" -e SCHED_BORE
 "$SRC/scripts/config" --file "$OUT/.config" --set-str LOCALVERSION "-XiaomiCreek"

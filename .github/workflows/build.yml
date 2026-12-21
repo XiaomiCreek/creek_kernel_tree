@@ -43,7 +43,7 @@ jobs:
           set -e
           sudo apt-get update -qq
           sudo apt-get install -y -qq git curl cpio bison flex kmod zstd lz4 \
-            python3 make libssl-dev libelf-dev bc rsync lld llvm clang \
+            python3 make libssl-dev libelf-dev bc rsync lld llvm clang dwarves \
             binutils-aarch64-linux-gnu gcc-aarch64-linux-gnu liblz4-dev liblzma-dev libz-dev
           # erofs-utils v1.7.1 (for vendor_dlkm.img)
           git clone -q --depth 1 --branch v1.7.1 https://git.kernel.org/pub/scm/linux/kernel/git/xiang/erofs-utils.git /tmp/erofs-utils
