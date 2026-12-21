@@ -1,12 +1,14 @@
-# creek-oss — Linux 5.15.227 for POCO M7 4G / Redmi 15 4G
+# XiaomiCreek Kernel Tree — Linux 5.15.227 for POCO M7 4G / Redmi 15 4G
 
 **Xiaomi `creek`** (POCO M7 4G / Redmi 15 4G, Snapdragon 685 / SM6225 "khaje") kernel and
 module set, brought to **Linux 5.15.227** (ACK `android13-5.15-lts`), **booted** on
-Evolution X 17.0 (2026-12-18).
+Evolution X 17.0 (2026-12-18). Based on Koneko's (`@kusonekoworld-max`)
+[`kernel-creek-tree`](https://github.com/kusonekoworld-max/kernel-creek-tree) with major
+contributions from **ujang** and **riza220201**.
 
 ```
-kernel name        5.15.227-Moi-de-Croix
-Image              48,896,512 B · Full LTO + CFI · sha256 see config/artefacts.txt
+kernel name        5.15.227-XiaomiCreek
+Image              48,900,608 B · Full LTO + CFI · sha256 ea5a10420abfe4f5c908079fe11ef182e2c3dfc0f39507c2a3ee89c9864c4a83
 module_layout      0x0222dd63 (matches stock, so every stock module loads)
 modules            363 device names: 345 built from source here, 18 stock (no source exists)
 boot               ✅ Evolution X 17.0 to home screen
@@ -14,23 +16,54 @@ boot               ✅ Evolution X 17.0 to home screen
 
 ## Build it yourself
 
+### Option 1: GitHub Actions (Recommended — No Server Needed)
+
+1. Open **Actions → `build creek kernel` → Run workflow** on branch `cnb`.
+2. Choose:
+   - **`variant`**: `vanilla` *(no root — `CONFIG_KSU`/`CONFIG_KSU_SUSFS` explicitly disabled)* or `ksunext` *(KernelSU-Next + SusFS v2.4.0)*
+   - **`output`**: `anykernel` *(flashable zip with `Image` + erofs `vendor_dlkm.img`)* or `image` *(`Image` only; keeps the ROM's own modules)*
+3. Download the artifact (`creek-XiaomiCreek-<variant>-<output>`).
+
+### Option 2: Build Locally
+
+Install dependencies (important: **`dwarves` / `pahole`** is required *at configure time* as well as link time so `CONFIG_DEBUG_INFO_BTF_MODULES=y` stays enabled and `module_layout` stays `0x0222dd63`):
+
 ```bash
-git clone -b creek-oss https://github.com/kusonekoworld-max/kernel-creek-tree creek-oss
-cd creek-oss
-./scripts/fetch.sh        # every component at its pinned SHA + the drop's own compiler
-./scripts/patch.sh        # ACK 5.15.227 + this repo's delta, verified
-./scripts/build.sh        # Image + modules, with hard gates
-./scripts/verify.sh       # do the device's stock modules still load into this kernel?
-./scripts/package.sh      # AnyKernel3 zip (Image only, or + erofs vendor_dlkm.img)
+sudo apt-get update && sudo apt-get install -y \
+  git curl cpio bison flex kmod zstd lz4 python3 make libssl-dev libelf-dev \
+  bc rsync lld llvm clang dwarves binutils-aarch64-linux-gnu gcc-aarch64-linux-gnu \
+  liblz4-dev liblzma-dev libz-dev
 ```
 
-Or let GitHub do it: **Actions → build creek kernel → Run workflow**, pick
+Clone this repo and download the pinned toolchain (`clang-r450784e`, Android clang 14.0.7, build ID `8508608`):
 
-- **variant**: `vanilla` (no root) or `ksunext` (KernelSU-Next + SusFS), and
-- **output**: `anykernel` (flashable zip with the 267-module erofs vendor_dlkm) or `image`
-  (Image only, the ROM keeps its own modules).
+```bash
+git clone -b cnb https://github.com/XiaomiCreek/creek_kernel_tree.git
+cd creek_kernel_tree
 
-No server needed — the build runs on GitHub's runners.
+mkdir -p ~/toolchains/clang-r450784e
+curl -sSfL -o ~/toolchains/clang.tar.gz \
+  "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android-gs-bluejay-5.10-android13-qpr3/clang-r450784e.tar.gz"
+tar -xzf ~/toolchains/clang.tar.gz -C ~/toolchains/clang-r450784e
+rm -f ~/toolchains/clang.tar.gz
+```
+
+Build `Image` + in-tree kernel modules into a separate output directory (does **not** touch your ROM `out/` directory):
+
+```bash
+# VARIANT=vanilla (default, no root) or VARIANT=ksunext
+TC=~/toolchains/clang-r450784e/bin VARIANT=vanilla \
+  ./scripts/build.sh "$PWD/src/kernel" ~/creek-kernel-out "$(nproc)"
+```
+
+Verify and package `vendor_dlkm.img` + `AnyKernel3` zip (requires `mkfs.erofs` from `erofs-utils` in `PATH`):
+
+```bash
+bash scripts/make-vendor-dlkm.sh ~/creek-kernel-out "$PWD/prebuilts" ~/creek-kernel-out/vendor_dlkm.img
+./scripts/package.sh ~/creek-kernel-out full ~/creek-kernel-out/vendor_dlkm.img
+```
+
+*(If rebuilding from a clean upstream checkout instead of the vendored `src/`, run `./scripts/fetch.sh` and `./scripts/patch.sh` first.)*
 
 ## What is in the repo
 
@@ -175,10 +208,12 @@ creek's `boot.img` has no ramdisk (`RAMDISK_SZ=0`), so the install path is
 | module_layout | `0x0222dd63` (= stock) |
 | device coverage | 345 of 363 module names build from source |
 | boot gate | 363/363 stock modules match this kernel's CRCs — 0 refuse |
-| kernel name | `5.15.227-Moi-de-Croix` |
+| kernel name | `5.15.227-XiaomiCreek` |
 
-## Credits
+## Credits & Attribution
 
+- **Koneko (`@kusonekoworld-max`)** — original [`kernel-creek-tree`](https://github.com/kusonekoworld-max/kernel-creek-tree) (`Moi-de-Croix-5.15.227`), ACK 5.15.227 BSP port, BORE 7.0.0 KABI integration, donor `xiaomi-modules` (`bootinfo`, `hardwareinfo`, `swinfo`, `mi_memory`), build/verification gates, and GitHub Actions workflow.
+- **ujang** — for doing most of the foundational `creek` kernel work and contributions that made this bring-up possible.
 - **riza220201** — the gap-closure work: the 31 modules now source-built, the kernel
   patches (BORE, ntsync, Reflex, ADIOS, BBRv3, creek_balance, kcompressd, le9uo, DS4
   clones), the KernelSU-Next + SusFS recipe, and the OrangeFox device tree this project
@@ -187,7 +222,8 @@ creek's `boot.img` has no ramdisk (`RAMDISK_SZ=0`), so the install path is
   donor sources
 - **The-Angel-Place-Sapphire / kernel_xiaomi_sapphire-modules** — the `swinfo` and
   `mi_memory` donor sources
-- **MiCode / Xiaomi** — the `creek-v-oss` kernel drop and device trees (GPL-2.0)
+- **MiCode / Xiaomi** — the official [`Xiaomi_Kernel_OpenSource`](https://github.com/MiCode/Xiaomi_Kernel_OpenSource) (`creek-v-oss`) kernel drop, out-of-tree techpacks, and device trees (GPL-2.0)
+- **Android Common Kernel (ACK)** — `android13-5.15-lts` (`5.15.227`)
 - **Qualcomm** — the SM6225 kernel and techpack sources (GPL-2.0)
 - **osm0sis** — AnyKernel3
 - **HexaUnion** — the `redmi_creek_dump` firmware dump the stock modules come from
@@ -197,9 +233,3 @@ creek's `boot.img` has no ramdisk (`RAMDISK_SZ=0`), so the install path is
 The kernel and vendor trees keep their own licences (GPL-2.0; wlan is dual BSD/GPL). The
 `prebuilts/` are Xiaomi's binaries, redistributed as-is for device compatibility — see
 `prebuilts/PROPRIETARY.md`.
-
-## Credits & Attribution
-
-- **Koneko (`@kusonekoworld-max`)** — original [`kernel-creek-tree`](https://github.com/kusonekoworld-max/kernel-creek-tree) (`Moi-de-Croix-5.15.227`), ACK 5.15.227 BSP port, BORE 7.0.0 KABI integration, gap-closure module rebuilds, donor `xiaomi-modules` (`bootinfo`, `hardwareinfo`, `swinfo`, `mi_memory`), build/verification gates, and GitHub Actions workflow.
-- **MiCode / Xiaomi** — official [`Xiaomi_Kernel_OpenSource`](https://github.com/MiCode/Xiaomi_Kernel_OpenSource) (`creek-v-oss`) base and out-of-tree techpacks.
-- **Android Common Kernel (ACK)** — `android13-5.15-lts` (`5.15.227`).
